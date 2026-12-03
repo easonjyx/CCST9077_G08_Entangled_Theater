@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双生剧院 · The Entangled Theater — 量子默契三幕互动剧</title>
+<style>
+  :root {
+    --bg: #FAF5EB;
+    --paper: #FFFDF7;
+    --emerald: #113028;
+    --emerald-2: #1C493D;
+    --gold: #C2963C;
+    --gold-soft: #F7EED8;
+    --crimson: #9E2A2B;
+    --crimson-soft: #F9E6E6;
+    --ink: #1E2421;
+    --muted: #5C6660;
+    --border: #C9B996;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", Georgia, serif;
+    line-height: 1.65;
+  }
+  .sans {
+    font-family: "Noto Sans CJK SC", "PingFang SC", system-ui, sans-serif;
+  }
+  header {
+    background: var(--emerald);
+    color: #FAF5EB;
+    border-bottom: 4px double var(--gold);
+    padding: 18px 20px;
+  }
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.38rem;
+    letter-spacing: 0.08em;
+    color: #F3DFB1;
+  }
+  .brand p { margin: 3px 0 0; font-size: 0.85rem; color: #CBD8D2; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .seal {
+    border: 1px solid var(--gold);
+    color: #F3DFB1;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+  .btn-top {
+    background: transparent;
+    color: #FAF5EB;
+    border: 1px solid var(--gold);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .btn-top:hover { background: rgba(194,150,60,0.18); }
+
+  nav.acts {
+    max-width: 1080px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .act-btn {
+    background: var(--paper);
+    color: var(--emerald);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .act-btn.active {
+    background: var(--emerald);
+    color: #F3DFB1;
+    border-color: var(--gold);
+  }
+
+  main { max-width: 1080px; margin: 18px auto 48px; padding: 0 16px; }
+  .program-note {
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+  .rule-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .rp-red { background: var(--crimson); color: #fff; }
+  .rp-grn { background: var(--emerald); color: #F3DFB1; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .folio {
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(17,48,40,0.07);
+    position: relative;
+  }
+  .folio h2 {
+    margin: 0 0 6px;
+    font-size: 1.18rem;
+    color: var(--emerald);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .folio p.lead { margin: 8px 0 14px; font-size: 0.88rem; color: var(--muted); }
+
+  .btn {
+    background: var(--emerald);
+    color: #F3DFB1;
+    border: 1.5px solid var(--emerald);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--emerald-2); }
+  .btn-crim { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-gold { background: var(--gold); border-color: var(--gold); color: #113028; }
+  .btn-line { background: var(--paper); color: var(--emerald); border-color: var(--border); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .script-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .script-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .script-card label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; }
+  .choice-pair { display: flex; gap: 6px; }
+  .choice-pair button {
+    flex: 1; padding: 6px; border: 1px solid var(--border); border-radius: 5px;
+    background: var(--paper); cursor: pointer; font-weight: 700; font-family: inherit; font-size: 0.84rem;
+  }
+  .choice-pair button.sun { background: var(--gold); color: #113028; border-color: var(--emerald); }
+  .choice-pair button.moon { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+  }
+  .kpi .lbl { font-size: 0.76rem; color: var(--muted); }
+  .kpi .num { font-size: 1.35rem; font-weight: 800; color: var(--emerald); margin-top: 2px; }
+  .kpi .num.red { color: var(--crimson); }
+
+  .stage-box {
+    background: #102620;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  canvas { display: block; width: 100%; }
+
+  .dial-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .dial-ctl {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .dial-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+
+  .aside-note {
+    background: var(--gold-soft);
+    border-left: 4px solid var(--gold);
+    padding: 11px 14px;
+    border-radius: 4px;
+    font-size: 0.87rem;
+    margin-top: 12px;
+  }
+  .aside-note.red { background: var(--crimson-soft); border-left-color: var(--crimson); }
+
+  .meter {
+    height: 26px; border: 1.5px solid var(--emerald); border-radius: 6px;
+    overflow: hidden; display: flex; margin: 10px 0;
+  }
+  .m-sun { background: var(--gold); color: #113028; font-weight: 800; font-size: 0.8rem; display: grid; place-items: center; transition: width 0.25s; }
+  .m-moon { background: var(--crimson); color: #fff; font-weight: 800; font-size: 0.8rem; display: grid; place-items: center; transition: width 0.25s; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+  th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+  th { background: var(--emerald); color: #F3DFB1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>双生剧院 · THE ENTANGLED THEATER</h1>
+      <p>达利错视与塔罗剧场版 — CHSH 量子默契三幕互动剧</p>
+    </div>
+    <div class="header-right sans">
+      <span class="seal">剧场节目单 · 经典 75% vs 量子 85.4%</span>
+      <button id="muteBtn" class="btn-top" type="button">♪ 配乐：开</button>
+    </div>
+  </div>
+</header>
+
+<nav class="acts" aria-label="剧场幕次">
+  <button class="act-btn active" data-tab="actI" type="button">第一幕 · 《死板的剧本》</button>
+  <button class="act-btn" data-tab="actII" type="button">第二幕 · 《双生共鸣》</button>
+  <button class="act-btn" data-tab="actIII" type="button">第三幕 · 《后台揭秘》</button>
+  <button class="act-btn" data-tab="actIV" type="button">第四幕 · 《塔罗桌面共鸣器》</button>
+</nav>
+
+<main>
+  <div class="program-note">
+    <div><strong>演出默契规则（与课堂 CHSH 一致）：</strong> 两位隔绝在镜像舞台的双生舞者，各听司仪问 <code>Q1</code> 或 <code>Q2</code>，各举「☀ 日」或「☾ 月」面具。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" class="sans">
+      <span class="rule-pill rp-red">同为 (Q1, Q1) → 面具不同喝彩</span>
+      <span class="rule-pill rp-grn">其余三种组合 → 面具相同喝彩</span>
+    </div>
+  </div>
+
+  <!-- ACT I -->
+  <section id="actI" class="panel active">
+    <div class="grid-2">
+      <div class="folio">
+        <h2>第一幕：提前写死的剧本（定域隐变量）</h2>
+        <p class="lead">开演前，两位舞者可以在后台排练任何暗号剧本。可一旦幕布拉起、各自登台，无论剧本怎么改，总有至少一种司仪提问会穿帮！</p>
+        <div class="script-grid">
+          <div class="script-card">
+            <label>左舞台 Alice · 听见 Q1 举：</label>
+            <div class="choice-pair">
+              <button type="button" id="sa1_0" data-s="a1" data-v="0">☀ 日</button>
+              <button type="button" id="sa1_1" data-s="a1" data-v="1">☾ 月</button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label>左舞台 Alice · 听见 Q2 举：</label>
+            <div class="choice-pair">
+              <button type="button" id="sa2_0" data-s="a2" data-v="0">☀ 日</button>
+              <button type="button" id="sa2_1" data-s="a2" data-v="1">☾ 月</button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label>右舞台 Bob · 听见 Q1 举：</label>
+            <div class="choice-pair">
+              <button type="button" id="sb1_0" data-s="b1" data-v="0">☀ 日</button>
+              <button type="button" id="sb1_1" data-s="b1" data-v="1">☾ 月</button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label>右舞台 Bob · 听见 Q2 举：</label>
+            <div class="choice-pair">
+              <button type="button" id="sb2_0" data-s="b2" data-v="0">☀ 日</button>
+              <button type="button" id="sb2_1" data-s="b2" data-v="1">☾ 月</button>
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>司仪抽题</th><th>喝彩条件</th><th>剧本安排</th><th>演出评价</th></tr></thead>
+          <tbody id="scriptTable"></tbody>
+        </table>
+        <div class="btn-row">
+          <button type="button" class="btn" id="play1">试演 1 场</button>
+          <button type="button" class="btn btn-gold" id="play200">连演 200 场</button>
+          <button type="button" class="btn btn-line" id="playReset">重置票房</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2>经典剧场默契曲线</h2>
+        <p class="lead">即使两位舞者在后台一起掷色子换剧本（共享随机数），长期喝彩率依然无法跨过 75% 的红线。</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">总场次</div><div class="num" id="t1N">0</div></div>
+          <div class="kpi"><div class="lbl">满堂喝彩</div><div class="num" id="t1W">0</div></div>
+          <div class="kpi"><div class="lbl">默契率（上限75%）</div><div class="num red" id="t1R">0.0%</div></div>
+        </div>
+        <div class="stage-box" style="background:#FFFDF7;border-color:var(--border);">
+          <canvas id="act1Chart" height="215"></canvas>
+        </div>
+        <div class="aside-note">
+          <strong>科普旁白：</strong> 爱因斯坦等人在 1935 年（EPR）曾相信，世界就像提前写好的剧本——每个粒子身上都藏着一张「隐藏剧本」（隐变量）。贝尔定理证明：如果真有这种本地剧本，默契率绝不可能超过 75%。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT II -->
+  <section id="actII" class="panel">
+    <div class="grid-2">
+      <div class="folio">
+        <h2>第二幕：旋转塔罗姿态（纠缠共鸣 |Φ⁺⟩）</h2>
+        <p class="lead">放弃死剧本！两位舞者共享一对纠缠光子，根据司仪的问题将手中的塔罗偏振盘旋转到对应角度，答案在揭幕瞬间才真正诞生。</p>
+        <div class="stage-box">
+          <canvas id="theaterStage" height="195"></canvas>
+        </div>
+        <div class="dial-row">
+          <div class="dial-ctl">
+            <div class="dial-top"><span>Alice · Q2 姿态角</span><span id="taA2v">0°</span></div>
+            <input type="range" id="taA2" min="-90" max="90" step="2.5" value="0">
+          </div>
+          <div class="dial-ctl">
+            <div class="dial-top"><span>Alice · Q1 姿态角</span><span id="taA1v">45°</span></div>
+            <input type="range" id="taA1" min="-90" max="90" step="2.5" value="45">
+          </div>
+          <div class="dial-ctl">
+            <div class="dial-top"><span>Bob · Q2 姿态角</span><span id="taB2v">22.5°</span></div>
+            <input type="range" id="taB2" min="-90" max="90" step="2.5" value="22.5">
+          </div>
+          <div class="dial-ctl">
+            <div class="dial-top"><span>Bob · Q1 姿态角</span><span id="taB1v">-22.5°</span></div>
+            <input type="range" id="taB1" min="-90" max="90" step="2.5" value="-22.5">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="qPlay1">揭幕演出 1 场</button>
+          <button type="button" class="btn btn-gold" id="qPlay400">连演 400 场</button>
+          <button type="button" class="btn btn-line" id="qBest">黄金共鸣角 (85.36%)</button>
+          <button type="button" class="btn btn-line" id="qClr">清空</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2>量子共鸣喝彩榜</h2>
+        <p class="lead">当夹角排成经典的 22.5° / 67.5° 黄金星位，默契率跃升至 cos²(22.5°) ≈ 85.36%，打破经典世界的逻辑死结。</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">演出场次</div><div class="num" id="t2N">0</div></div>
+          <div class="kpi"><div class="lbl">实测默契率</div><div class="num" id="t2R">0.0%</div></div>
+          <div class="kpi"><div class="lbl">当前星位理论值</div><div class="num" id="t2T">85.4%</div></div>
+        </div>
+        <div class="stage-box" style="background:#FFFDF7;border-color:var(--border);">
+          <canvas id="act2Chart" height="215"></canvas>
+        </div>
+        <div class="aside-note">
+          <strong>致敬《薇罗妮卡的双重生活》（第 3 讲）：</strong> 波兰与法国的两位薇罗妮卡相隔千里，却在冥冥中共享着无法拆解的整体关联——但在量子世界里，这种关联不是玄学，而是可以精确用 cos²(Δθ) 算出来的自然定律。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT III -->
+  <section id="actIII" class="panel">
+    <div class="grid-2">
+      <div class="folio">
+        <h2>第三幕 A：单边观众席（只看一个舞台）</h2>
+        <p class="lead">如果你坐在只能看见 Bob 的观众席里，无论 Alice 在另一座舞台怎么换姿态，Bob 举起「☀ 日」与「☾ 月」的比例永远是 50% : 50%。</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="curtA0">Alice 摆 0° 演 200 场</button>
+          <button type="button" class="btn btn-crim" id="curtA45">Alice 摆 45° 演 200 场</button>
+        </div>
+        <div class="meter">
+          <div class="m-sun" id="sunBar" style="width:50%;">☀ 日 50%</div>
+          <div class="m-moon" id="moonBar" style="width:50%;">☾ 月 50%</div>
+        </div>
+        <div style="font-size:0.86rem;color:var(--muted);" id="curtText">点击上方按钮开始拉幕观测…</div>
+        <div class="aside-note">
+          <strong>拆穿魔术的真相：</strong> 只有把两座舞台的记录合订成一本节目单，85.36% 的奇迹才显现。单看任何一人，都是最纯粹的随机抛硬币。
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2>第三幕 B：暗渡陈仓失败 &amp; 《致命魔术》彩蛋</h2>
+        <p class="lead">Alice 想偷偷通过改变自己这边的角度（0°=继续演出，45°=立刻谢幕）给对面的 Bob 递眼神。请 Bob 只看自己手里的 50 次面具记录猜猜 Alice 想说什么！</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="cue0">Alice 暗递：继续演出 (0°)</button>
+          <button type="button" class="btn btn-crim" id="cue1">Alice 暗递：立刻谢幕 (45°)</button>
+        </div>
+        <div id="cueStage" style="margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:0.88rem;">
+          等待左舞台发出暗号…
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-line" id="gCue0">Bob 猜：继续演出</button>
+          <button type="button" class="btn btn-line" id="gCue1">Bob 猜：立刻谢幕</button>
+        </div>
+        <div class="aside-note red" id="cueVerdict">
+          <strong>为什么《致命魔术》的复制机器在量子世界行不通？（第 2–3 讲）：</strong> 如果 Bob 能把手里未知的量子态完美复制一万份并做统计，他就能瞬间看出 Alice 选了哪个角度、实现超光速传信！正因自然界铁律<strong>不可克隆定理</strong>禁止完美复制，相对论与量子力学才没有打架。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT IV -->
+  <section id="actIV" class="panel">
+    <div class="grid-2">
+      <div class="folio">
+        <h2>塔罗桌面共鸣器（实体卡牌联动）</h2>
+        <p class="lead">玩配套打印的 44 张《双生剧院》塔罗卡时，两位舞者在桌面旋转卡牌摆出朝向，锁定后在这里点击对应朝向，由「命运剧场」完成量子塌缩！</p>
+        <div class="script-grid">
+          <div class="script-card">
+            <label>Alice 桌面卡牌朝向：</label>
+            <div class="choice-pair">
+              <button type="button" data-oa="0" id="toA0">Q2 · 0°</button>
+              <button type="button" data-oa="45" id="toA45">Q1 · 45°</button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label>Bob 桌面卡牌朝向：</label>
+            <div class="choice-pair">
+              <button type="button" data-ob="22.5" id="toB225">Q2 · 22.5°</button>
+              <button type="button" data-ob="-22.5" id="toBm225">Q1 · -22.5°</button>
+            </div>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-top:8px;cursor:pointer;">
+          <input type="checkbox" id="theaterEve">
+          桌面触发「幕后偷窥者 Eve 卡」（破坏双生纠缠）
+        </label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="toCast">✦ 揭幕塌缩结算</button>
+          <button type="button" class="btn btn-line" id="toReset">清空本剧场计分</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2>剧场演出现场记录</h2>
+        <p class="lead">10 场为一轮剧目：若喝彩 ≥ 8 场，双生剧院成功打破经典魔咒！</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">已演场次</div><div class="num" id="toN">0</div></div>
+          <div class="kpi"><div class="lbl">喝彩场次</div><div class="num" id="toW">0</div></div>
+          <div class="kpi"><div class="lbl">本局默契</div><div class="num" id="toR">—</div></div>
+        </div>
+        <div id="toBox" style="padding:16px;background:var(--bg);border:1.5px solid var(--gold);border-radius:6px;text-align:center;min-height:84px;display:grid;place-items:center;">
+          请选择两位舞者桌面旋转的卡牌角度，点击「揭幕塌缩结算」。
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  let audioCtx = null, muted = false;
+  function chime(freq, dur) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.16));
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (dur || 0.16));
+    } catch (e) {}
+  }
+  document.getElementById('muteBtn').addEventListener('click', function() {
+    muted = !muted; this.textContent = muted ? '♪ 配乐：关' : '♪ 配乐：开';
+  });
+
+  document.querySelectorAll('.act-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.act-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
+      chime(523, 0.1);
+      drawStage(); drawLine('act1Chart', h1, '#9E2A2B'); drawLine('act2Chart', h2, '#113028');
+    });
+  });
+
+  function isWin(qA, qB, a, b) { return (qA === 1 && qB === 1) ? (a !== b) : (a === b); }
+  function sampleBell(tA, tB, eve) {
+    if (eve) {
+      const h = Math.random() < 0.5 ? 0 : 1;
+      const pA = Math.pow(Math.cos((tA*Math.PI)/180), 2);
+      const pB = Math.pow(Math.cos((tB*Math.PI)/180), 2);
+      const a = h === 0 ? (Math.random() < pA ? 0 : 1) : (Math.random() < pA ? 1 : 0);
+      const b = h === 0 ? (Math.random() < pB ? 0 : 1) : (Math.random() < pB ? 1 : 0);
+      return [a, b];
+    }
+    const a = Math.random() < 0.5 ? 0 : 1;
+    const pSame = Math.pow(Math.cos(((tA - tB)*Math.PI)/180), 2);
+    return [a, Math.random() < pSame ? a : 1 - a];
+  }
+
+  function drawLine(id, hist, color) {
+    const c = document.getElementById(id);
+    if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    if (rect.width < 10) return;
+    c.width = rect.width * dpr; c.height = 215 * dpr;
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const W = rect.width, H = 215, pad = { l: 40, r: 16, t: 18, b: 22 };
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.strokeStyle = '#E8DFCC'; ctx.lineWidth = 1;
+    [25,50,75,85.36,100].forEach(v => {
+      const y = pad.t + (1 - v/100) * (H - pad.t - pad.b);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    });
+    const y75 = pad.t + 0.25 * (H - pad.t - pad.b);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = '#9E2A2B'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(pad.l, y75); ctx.lineTo(W - pad.r, y75); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9E2A2B'; ctx.font = 'bold 11px serif'; ctx.fillText('经典上限 75%', W - 86, y75 - 5);
+
+    const y85 = pad.t + (1 - 0.8536) * (H - pad.t - pad.b);
+    ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle = '#113028'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(pad.l, y85); ctx.lineTo(W - pad.r, y85); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#113028'; ctx.fillText('量子极限 85.4%', W - 94, y85 - 5);
+
+    ctx.fillStyle = '#5C6660'; ctx.font = '11px sans-serif';
+    [0,25,50,75,100].forEach(v => {
+      const y = pad.t + (1 - v/100) * (H - pad.t - pad.b);
+      ctx.fillText(v + '%', 4, y + 4);
+    });
+    if (!hist.length) {
+      ctx.fillStyle = '#8C8372'; ctx.font = '13px serif';
+      ctx.fillText('点击左侧按钮开演，记录默契收敛曲线', pad.l + 20, H / 2);
+      return;
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.beginPath();
+    hist.forEach((v, i) => {
+      const x = pad.l + (hist.length === 1 ? 0.5 : i / (hist.length - 1)) * (W - pad.l - pad.r);
+      const y = pad.t + (1 - v/100) * (H - pad.t - pad.b);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  // ACT I
+  const sc = { a1: 0, a2: 0, b1: 0, b2: 0 };
+  let n1 = 0, w1 = 0, h1 = [];
+  function renderScript() {
+    ['a1','a2','b1','b2'].forEach(k => {
+      document.getElementById('s'+k+'_0').className = sc[k] === 0 ? 'sun' : '';
+      document.getElementById('s'+k+'_1').className = sc[k] === 1 ? 'moon' : '';
+    });
+    const rows = [
+      [1,1,'(Q1, Q1)','面具不同',sc.a1,sc.b1],
+      [1,2,'(Q1, Q2)','面具相同',sc.a1,sc.b2],
+      [2,1,'(Q2, Q1)','面具相同',sc.a2,sc.b1],
+      [2,2,'(Q2, Q2)','面具相同',sc.a2,sc.b2]
+    ];
+    document.getElementById('scriptTable').innerHTML = rows.map(([qA,qB,t,r,a,b]) => {
+      const ok = isWin(qA,qB,a,b);
+      return `<tr><td>${t}</td><td>${r}</td><td>${a===0?'☀':'☾'} / ${b===0?'☀':'☾'}</td><td style="color:${ok?'#113028':'#9E2A2B'};font-weight:700;">${ok?'✓ 喝彩':'✗ 穿帮'}</td></tr>`;
+    }).join('');
+  }
+  document.querySelectorAll('[data-s]').forEach(b => {
+    b.addEventListener('click', () => { sc[b.dataset.s] = Number(b.dataset.v); chime(440, 0.08); renderScript(); });
+  });
+  function runAct1(n) {
+    for (let i = 0; i < n; i++) {
+      const qA = Math.random() < 0.5 ? 1 : 2, qB = Math.random() < 0.5 ? 1 : 2;
+      const a = qA === 1 ? sc.a1 : sc.a2, b = qB === 1 ? sc.b1 : sc.b2;
+      n1++; if (isWin(qA, qB, a, b)) w1++;
+      if (n1 <= 40 || i === n - 1 || i % Math.max(1, Math.floor(n/30)) === 0) {
+        h1.push((w1 / n1) * 100); if (h1.length > 100) h1.shift();
+      }
+    }
+    document.getElementById('t1N').textContent = n1;
+    document.getElementById('t1W').textContent = w1;
+    document.getElementById('t1R').textContent = ((w1 / n1) * 100).toFixed(1) + '%';
+    drawLine('act1Chart', h1, '#9E2A2B');
+    chime(490, 0.1);
+  }
+  document.getElementById('play1').addEventListener('click', () => runAct1(1));
+  document.getElementById('play200').addEventListener('click', () => runAct1(200));
+  document.getElementById('playReset').addEventListener('click', () => {
+    n1 = 0; w1 = 0; h1 = [];
+    document.getElementById('t1N').textContent = '0'; document.getElementById('t1W').textContent = '0'; document.getElementById('t1R').textContent = '0.0%';
+    drawLine('act1Chart', h1, '#9E2A2B');
+  });
+
+  // ACT II
+  let n2 = 0, w2 = 0, h2 = [], last2 = { active: false, a: 0, b: 0, qA: 1, qB: 1 };
+  function getTA() {
+    return {
+      a2: parseFloat(document.getElementById('taA2').value),
+      a1: parseFloat(document.getElementById('taA1').value),
+      b2: parseFloat(document.getElementById('taB2').value),
+      b1: parseFloat(document.getElementById('taB1').value)
+    };
+  }
+  function updateTA() {
+    const a = getTA();
+    document.getElementById('taA2v').textContent = a.a2 + '°';
+    document.getElementById('taA1v').textContent = a.a1 + '°';
+    document.getElementById('taB2v').textContent = a.b2 + '°';
+    document.getElementById('taB1v').textContent = a.b1 + '°';
+    const pairs = [[1,1,a.a1,a.b1],[1,2,a.a1,a.b2],[2,1,a.a2,a.b1],[2,2,a.a2,a.b2]];
+    let s = 0;
+    pairs.forEach(([qA,qB,tA,tB]) => {
+      const pSame = Math.pow(Math.cos(((tA - tB)*Math.PI)/180), 2);
+      s += (qA === 1 && qB === 1) ? (1 - pSame) : pSame;
+    });
+    document.getElementById('t2T').textContent = ((s / 4) * 100).toFixed(1) + '%';
+    drawStage();
+  }
+  function drawStage() {
+    const c = document.getElementById('theaterStage');
+    if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    if (rect.width < 10) return;
+    c.width = rect.width * dpr; c.height = 195 * dpr;
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const W = rect.width, H = 195;
+    ctx.clearRect(0, 0, W, H);
+
+    // Golden arch & thread
+    const x1 = W * 0.25, x2 = W * 0.75, cy = H * 0.54;
+    ctx.strokeStyle = 'rgba(194,150,60,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = x1 + 44; x <= x2 - 44; x += 4) {
+      const y = cy + Math.sin((x - x1) / 13) * 9;
+      if (x === x1 + 44) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const ang = getTA();
+    function drawTarot(cx, title, deg, mask, active) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.fillStyle = active ? (mask === 0 ? '#F7EED8' : '#F9E6E6') : '#FAF5EB';
+      ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-26, -42, 52, 84);
+      ctx.strokeRect(-26, -42, 52, 84);
+      ctx.strokeStyle = '#113028'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, 32); ctx.stroke();
+      ctx.fillStyle = '#113028'; ctx.font = 'bold 16px serif'; ctx.textAlign = 'center';
+      ctx.fillText(active ? (mask === 0 ? '☀' : '☾') : '✦', 0, 6);
+      ctx.restore();
+
+      ctx.fillStyle = '#F3DFB1'; ctx.font = 'bold 12px serif'; ctx.textAlign = 'center';
+      ctx.fillText(title + ' (' + deg + '°)', cx, 22);
+    }
+    drawTarot(x1, last2.active ? 'Alice · Q' + last2.qA : '左舞台塔罗', last2.active ? (last2.qA===1?ang.a1:ang.a2) : ang.a1, last2.a, last2.active);
+    drawTarot(x2, last2.active ? 'Bob · Q' + last2.qB : '右舞台塔罗', last2.active ? (last2.qB===1?ang.b1:ang.b2) : ang.b1, last2.b, last2.active);
+  }
+  ['taA2','taA1','taB2','taB1'].forEach(id => document.getElementById(id).addEventListener('input', updateTA));
+  function runAct2(n) {
+    const ang = getTA();
+    for (let i = 0; i < n; i++) {
+      const qA = Math.random() < 0.5 ? 1 : 2, qB = Math.random() < 0.5 ? 1 : 2;
+      const [a, b] = sampleBell(qA===1?ang.a1:ang.a2, qB===1?ang.b1:ang.b2, false);
+      n2++; if (isWin(qA, qB, a, b)) w2++;
+      if (i === n - 1) last2 = { active: true, a, b, qA, qB };
+      if (n2 <= 40 || i === n - 1 || i % Math.max(1, Math.floor(n/35)) === 0) {
+        h2.push((w2 / n2) * 100); if (h2.length > 100) h2.shift();
+      }
+    }
+    document.getElementById('t2N').textContent = n2;
+    document.getElementById('t2R').textContent = ((w2 / n2) * 100).toFixed(1) + '%';
+    drawStage(); drawLine('act2Chart', h2, '#113028');
+    chime(659, 0.12);
+  }
+  document.getElementById('qPlay1').addEventListener('click', () => runAct2(1));
+  document.getElementById('qPlay400').addEventListener('click', () => runAct2(400));
+  document.getElementById('qBest').addEventListener('click', () => {
+    document.getElementById('taA2').value = 0; document.getElementById('taA1').value = 45;
+    document.getElementById('taB2').value = 22.5; document.getElementById('taB1').value = -22.5;
+    updateTA(); chime(700, 0.1);
+  });
+  document.getElementById('qClr').addEventListener('click', () => {
+    n2 = 0; w2 = 0; h2 = []; last2.active = false;
+    document.getElementById('t2N').textContent = '0'; document.getElementById('t2R').textContent = '0.0%';
+    drawStage(); drawLine('act2Chart', h2, '#113028');
+  });
+
+  // ACT III
+  let sunC = 0, moonC = 0;
+  function sampleCurtain(deg) {
+    for (let i = 0; i < 200; i++) {
+      const [, b] = sampleBell(deg, 22.5, false);
+      if (b === 0) sunC++; else moonC++;
+    }
+    const tot = sunC + moonC;
+    const ps = ((sunC / tot) * 100).toFixed(1), pm = (100 - parseFloat(ps)).toFixed(1);
+    document.getElementById('sunBar').style.width = ps + '%'; document.getElementById('sunBar').textContent = '☀ 日 ' + ps + '%';
+    document.getElementById('moonBar').style.width = pm + '%'; document.getElementById('moonBar').textContent = '☾ 月 ' + pm + '%';
+    document.getElementById('curtText').textContent = `Alice 刚刚摆了 ${deg}° 演 200 场；Bob 单边累计 ${tot} 场（☀ ${sunC} / ☾ ${moonC}），纹丝不动。`;
+    chime(520, 0.09);
+  }
+  document.getElementById('curtA0').addEventListener('click', () => sampleCurtain(0));
+  document.getElementById('curtA45').addEventListener('click', () => sampleCurtain(45));
+
+  let cueSec = null, cueN = 0, cueOk = 0;
+  function sendCue(bit) {
+    cueSec = bit;
+    let s = 0, m = 0;
+    for (let i = 0; i < 50; i++) {
+      const [, b] = sampleBell(bit === 0 ? 0 : 45, 22.5, false);
+      if (b === 0) s++; else m++;
+    }
+    document.getElementById('cueStage').innerHTML = `Bob 连续 50 场举出了 <strong>☀ 日 ${s} 次</strong>、<strong>☾ 月 ${m} 次</strong>。请猜 Alice 想传递什么暗号：`;
+    chime(560, 0.09);
+  }
+  function guessCue(g) {
+    if (cueSec === null) { document.getElementById('cueStage').textContent = '请先让 Alice 暗递一次暗号！'; return; }
+    cueN++; const hit = (g === cueSec); if (hit) cueOk++;
+    document.getElementById('cueVerdict').innerHTML =
+      `<strong>${hit ? '这次猜中了！' : '猜错了！'}</strong> Alice 实际想传的是「${cueSec===0?'继续演出':'立刻谢幕'}」。累计命中 <strong>${cueOk}/${cueN} (${((cueOk/cueN)*100).toFixed(1)}%)</strong> — 永远无法超越 50% 盲猜。`;
+    cueSec = null;
+    chime(hit ? 640 : 280, 0.12);
+  }
+  document.getElementById('cue0').addEventListener('click', () => sendCue(0));
+  document.getElementById('cue1').addEventListener('click', () => sendCue(1));
+  document.getElementById('gCue0').addEventListener('click', () => guessCue(0));
+  document.getElementById('gCue1').addEventListener('click', () => guessCue(1));
+
+  // ACT IV Tabletop Oracle
+  let toA = null, toB = null, toN = 0, toW = 0;
+  document.querySelectorAll('[data-oa]').forEach(b => {
+    b.addEventListener('click', () => {
+      toA = parseFloat(b.dataset.oa);
+      document.querySelectorAll('[data-oa]').forEach(x => x.className = '');
+      b.className = 'sun';
+    });
+  });
+  document.querySelectorAll('[data-ob]').forEach(b => {
+    b.addEventListener('click', () => {
+      toB = parseFloat(b.dataset.ob);
+      document.querySelectorAll('[data-ob]').forEach(x => x.className = '');
+      b.className = 'moon';
+    });
+  });
+  document.getElementById('toCast').addEventListener('click', () => {
+    if (toA === null || toB === null) { document.getElementById('toBox').textContent = '请先选择两位舞者桌面摆放的塔罗朝向！'; return; }
+    const qA = toA === 45 ? 1 : 2, qB = toB === -22.5 ? 1 : 2;
+    const [a, b] = sampleBell(toA, toB, document.getElementById('theaterEve').checked);
+    const ok = isWin(qA, qB, a, b);
+    toN++; if (ok) toW++;
+    document.getElementById('toN').textContent = toN;
+    document.getElementById('toW').textContent = toW;
+    document.getElementById('toR').textContent = ((toW / toN) * 100).toFixed(1) + '%';
+    document.getElementById('toBox').innerHTML =
+      `<div>司仪抽题 <code>(Q${qA}, Q${qB})</code> · 朝向差 <code>${Math.abs(toA - toB)}°</code><br>` +
+      `Alice 亮出 <strong>${a===0?'☀ 日':'☾ 月'}</strong> · Bob 亮出 <strong>${b===0?'☀ 日':'☾ 月'}</strong> → ` +
+      `<strong style="color:${ok?'#113028':'#9E2A2B'}">${ok ? '✦ 满堂喝彩！' : '✗ 遗憾穿帮'}</strong></div>`;
+    chime(ok ? 660 : 290, 0.14);
+  });
+  document.getElementById('toReset').addEventListener('click', () => {
+    toN = 0; toW = 0;
+    document.getElementById('toN').textContent = '0'; document.getElementById('toW').textContent = '0'; document.getElementById('toR').textContent = '—';
+    document.getElementById('toBox').textContent = '已重置本场剧目计分。';
+  });
+
+  window.addEventListener('load', () => {
+    renderScript(); updateTA();
+    drawStage(); drawLine('act1Chart', h1, '#9E2A2B'); drawLine('act2Chart', h2, '#113028');
+  });
+  window.addEventListener('resize', () => {
+    drawStage(); drawLine('act1Chart', h1, '#9E2A2B'); drawLine('act2Chart', h2, '#113028');
+  });
+})();
+</script>
+</body>
+</html>
