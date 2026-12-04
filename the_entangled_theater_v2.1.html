@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Entangled Theater · 双生剧院</title>
+<style>
+  :root {
+    --bg: #FAF5EB;
+    --paper: #FFFDF7;
+    --emerald: #113028;
+    --emerald-2: #1A473B;
+    --emerald-deep: #0B211B;
+    --gold: #C2963C;
+    --gold-light: #F3DFB1;
+    --gold-soft: #F7EED8;
+    --crimson: #9E2A2B;
+    --crimson-2: #7F1D1D;
+    --crimson-soft: #F9E6E6;
+    --ink: #1E2421;
+    --muted: #5C6660;
+    --border: #C9B996;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", "Noto Serif CJK SC", "Songti SC", serif;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(rgba(194,150,60,0.09) 1px, transparent 1px),
+      radial-gradient(rgba(17,48,40,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+  }
+  .sans { font-family: "Inter", "Noto Sans CJK SC", "PingFang SC", system-ui, sans-serif; }
+
+  /* ==================== PROLOGUE OVERLAY ==================== */
+  #introOverlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: radial-gradient(circle at center, #143A30 0%, #091A15 75%, #050F0C 100%);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #introOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-frame {
+    width: 100%; max-width: 860px; max-height: 95vh; overflow-y: auto;
+    background: linear-gradient(180deg, rgba(17,48,40,0.97), rgba(11,33,27,0.99));
+    border: 2px solid var(--gold); border-radius: 12px; padding: 14px 18px 12px;
+    box-shadow: 0 0 0 5px rgba(194,150,60,0.16), inset 0 0 0 1px rgba(243,223,177,0.28), 0 24px 60px rgba(0,0,0,0.68);
+    color: #FAF5EB; position: relative;
+  }
+  .intro-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .intro-kicker { font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); font-weight: 700; }
+  .intro-top-actions { display: flex; gap: 8px; align-items: center; }
+  .intro-canvas-wrap { border: 1.5px solid var(--gold); border-radius: 8px; overflow: hidden; background: #FAF5EB; }
+  #introCanvas { display: block; width: 100%; height: clamp(260px, 42vh, 340px); }
+  .intro-copy { text-align: center; padding: 10px 8px 4px; min-height: 82px; }
+  .intro-copy h2 { margin: 0 0 6px; font-size: 1.24rem; color: var(--gold-light); letter-spacing: 0.02em; }
+  .intro-copy p { margin: 0 auto; max-width: 660px; font-size: 0.91rem; color: #DCE7E2; }
+  .intro-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(194,150,60,0.3); }
+  .intro-dots { display: flex; gap: 8px; align-items: center; }
+  .intro-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--gold); background: transparent; cursor: pointer; padding: 0; transition: 0.2s; }
+  .intro-dot.active { background: var(--gold); transform: scale(1.22); box-shadow: 0 0 8px rgba(194,150,60,0.75); }
+  .intro-kbd { font-size: 0.72rem; color: rgba(243,223,177,0.58); margin-left: 6px; }
+
+  /* ==================== PROGRAM NOTES DRAWER ==================== */
+  #glossaryModal {
+    position: fixed; inset: 0; z-index: 950;
+    background: rgba(7,20,16,0.72); backdrop-filter: blur(3px);
+    display: none; justify-content: flex-end;
+  }
+  #glossaryModal.open { display: flex; }
+  .glossary-drawer {
+    width: min(520px, 94vw); height: 100%; background: var(--paper);
+    border-left: 3px double var(--gold); padding: 20px 22px 34px; overflow-y: auto;
+    box-shadow: -12px 0 38px rgba(0,0,0,0.38);
+  }
+  .glossary-drawer h2 { margin: 0 0 8px; color: var(--emerald); font-size: 1.18rem; border-bottom: 1.5px double var(--border); padding-bottom: 7px; }
+  .glossary-drawer h3 { margin: 16px 0 4px; font-size: 0.94rem; color: var(--crimson); }
+  .glossary-drawer p { margin: 0 0 8px; font-size: 0.87rem; }
+  .glossary-close { float: right; background: var(--emerald); color: var(--gold-light); border: 1px solid var(--gold); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; font-weight: 700; }
+
+  /* ==================== HEADER & NAVIGATION ==================== */
+  header {
+    background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald) 55%, #163C32 100%);
+    color: #FAF5EB; border-bottom: 4px double var(--gold); padding: 14px 18px;
+    box-shadow: 0 6px 20px rgba(11,33,27,0.22);
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-crest { width: 44px; height: 44px; border: 1.5px solid var(--gold); border-radius: 8px; background: rgba(194,150,60,0.12); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { margin: 0; font-size: 1.28rem; letter-spacing: 0.05em; color: var(--gold-light); }
+  .brand p { margin: 1px 0 0; font-size: 0.81rem; color: #CBD8D2; }
+  .header-right { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .seal { border: 1px solid rgba(194,150,60,0.7); color: var(--gold-light); padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; background: rgba(194,150,60,0.1); }
+
+  .btn-top, .act-btn, .btn {
+    font-family: inherit; font-weight: 700; cursor: pointer;
+    transition: transform 0.14s, box-shadow 0.16s, background 0.16s, border-color 0.16s;
+  }
+  .btn-top { background: rgba(17,48,40,0.82); color: var(--gold-light); border: 1.5px solid var(--gold); padding: 6px 11px; border-radius: 6px; font-size: 0.79rem; }
+  .btn-top:hover { background: rgba(194,150,60,0.24); transform: translateY(-1px); }
+  .btn-lang { background: var(--gold); color: var(--emerald-deep); border-color: var(--gold-light); }
+  .btn-lang:hover { background: #D4A74B; }
+
+  nav.acts { max-width: 1100px; margin: 15px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .act-btn {
+    background: var(--paper); color: var(--emerald); border: 1.5px solid var(--border);
+    border-radius: 7px; padding: 8px 14px; font-size: 0.86rem;
+    box-shadow: 0 2px 6px rgba(17,48,40,0.07);
+  }
+  .act-btn::before, .act-btn::after { content: "✦"; font-size: 0.58rem; color: var(--gold); margin: 0 5px; opacity: 0.75; }
+  .act-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .act-btn.active { background: var(--emerald); color: var(--gold-light); border-color: var(--gold); }
+  .act-btn.active::before, .act-btn.active::after { color: var(--gold-light); opacity: 1; }
+
+  .btn {
+    background: var(--emerald); color: var(--gold-light); border: 1.5px solid var(--gold);
+    border-radius: 7px; padding: 8px 14px; font-size: 0.84rem;
+    box-shadow: 0 2px 6px rgba(17,48,40,0.16);
+  }
+  .btn:hover { background: var(--emerald-2); transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); border-color: var(--emerald); color: var(--emerald-deep); }
+  .btn-gold:hover { background: #D2A346; }
+  .btn-line { background: var(--paper); color: var(--emerald); border-color: var(--gold); }
+  .btn-line:hover { background: var(--gold-soft); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  main { max-width: 1100px; margin: 14px auto 48px; padding: 0 16px; }
+  .program-note {
+    background: linear-gradient(90deg, var(--gold-soft), #FFFDF7);
+    border: 1.5px solid var(--gold); border-radius: 8px; padding: 10px 14px; margin-bottom: 15px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem;
+  }
+  .rule-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+  .rp-red { background: var(--crimson); color: #fff; }
+  .rp-grn { background: var(--emerald); color: var(--gold-light); }
+
+  .act-brief {
+    background: #FFFDF7;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--emerald);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .act-brief strong { color: var(--emerald); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 840px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .folio {
+    background: var(--paper); border: 1.5px solid var(--border); border-radius: 10px; padding: 18px;
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(194,150,60,0.2), 0 4px 16px rgba(17,48,40,0.07);
+  }
+  .folio h2 { margin: 0 0 5px; font-size: 1.08rem; color: var(--emerald); border-bottom: 1.5px double var(--border); padding-bottom: 6px; }
+  .folio p.lead { margin: 7px 0 12px; font-size: 0.85rem; color: var(--muted); }
+
+  /* ==================== CARDS & CONTROLS ==================== */
+  .script-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 8px 0; }
+  @media (max-width: 520px) { .script-grid { grid-template-columns: 1fr; } }
+  .script-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
+  .script-card label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--emerald); margin-bottom: 7px; }
+  .choice-pair, .tarot-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  .mask-card-btn {
+    border: 1.5px solid var(--border); border-radius: 7px; background: var(--paper); padding: 0;
+    overflow: hidden; cursor: pointer; font-family: inherit; text-align: center;
+    transition: transform 0.13s, box-shadow 0.15s; display: flex; flex-direction: column;
+  }
+  .mask-card-btn:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .mc-hdr { background: #5C6660; color: #FAF5EB; font-size: 0.63rem; font-weight: 700; padding: 2px 6px; display: flex; justify-content: space-between; }
+  .mc-body { padding: 6px 4px; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+  .mc-sym { font-size: 1.08rem; line-height: 1.1; }
+  .mc-lbl { font-size: 0.76rem; font-weight: 700; }
+  .mask-card-btn.sun { border-color: var(--gold); background: linear-gradient(180deg, #FBF2DD, #F3DFB1); box-shadow: 0 0 0 2px rgba(194,150,60,0.42); }
+  .mask-card-btn.sun .mc-hdr { background: var(--gold); color: var(--emerald-deep); }
+  .mask-card-btn.moon { border-color: var(--crimson); background: linear-gradient(180deg, #FCEBEB, #F5D0D0); box-shadow: 0 0 0 2px rgba(158,42,43,0.38); }
+  .mask-card-btn.moon .mc-hdr { background: var(--crimson); color: #FFFDF7; }
+
+  .tarot-card-btn {
+    border: 1.5px solid var(--gold); border-radius: 8px; background: var(--paper); padding: 0;
+    overflow: hidden; cursor: pointer; font-family: inherit; text-align: center; color: var(--ink);
+    display: flex; flex-direction: column; transition: transform 0.14s, box-shadow 0.16s;
+  }
+  .tarot-card-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(17,48,40,0.18); }
+  .tc-top { background: var(--emerald); color: var(--gold-light); font-size: 0.64rem; font-weight: 700; padding: 3px 6px; display: flex; justify-content: space-between; }
+  .tc-top.crim { background: var(--crimson); color: #FAF5EB; }
+  .tc-art { padding: 6px 4px 2px; display: flex; justify-content: center; }
+  .tc-title { font-size: 0.79rem; font-weight: 800; color: var(--emerald); padding: 0 4px 2px; }
+  .tc-sub { font-size: 0.68rem; color: var(--muted); padding: 3px 4px 6px; border-top: 1px dashed rgba(194,150,60,0.45); margin-top: 2px; }
+  .tarot-card-btn.sun { border-color: var(--emerald); background: linear-gradient(180deg, #FFFDF7, #F7EED8); box-shadow: 0 0 0 2.5px var(--gold); }
+  .tarot-card-btn.moon { border-color: var(--crimson); background: linear-gradient(180deg, #FFFDF7, #F9E6E6); box-shadow: 0 0 0 2.5px var(--crimson); }
+
+  /* ==================== FEEDBACK, CHARTS & CANVASES ==================== */
+  .live-ticker {
+    margin-top: 10px; padding: 8px 11px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; font-size: 0.83rem; text-align: center; min-height: 38px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  }
+  .live-ticker.win { border-color: var(--emerald); background: #EDF6F1; }
+  .live-ticker.lose { border-color: var(--crimson); background: var(--crimson-soft); }
+
+  .quad-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
+  @media (max-width: 520px) { .quad-strip { grid-template-columns: repeat(2, 1fr); } }
+  .q-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 4px; text-align: center; font-size: 0.74rem; transition: 0.2s; }
+  .q-cell.spec { border-color: rgba(158,42,43,0.45); }
+  .q-cell.hit { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 3px 8px rgba(194,150,60,0.22); }
+  .q-cell strong { display: block; color: var(--emerald); font-size: 0.76rem; }
+  .q-cell.spec strong { color: var(--crimson); }
+  .q-cell .q-rate { font-weight: 800; font-size: 0.88rem; }
+  .q-cell .q-cnt { font-size: 0.68rem; color: var(--muted); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 8px 0 11px; }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 6px; text-align: center; }
+  .kpi .lbl { font-size: 0.73rem; color: var(--muted); }
+  .kpi .num { font-size: 1.22rem; font-weight: 800; color: var(--emerald); margin-top: 2px; }
+  .kpi .num.red { color: var(--crimson); }
+
+  .stage-box { background: #FAF5EB; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .chart-box { background: #FFFDF7; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+  canvas { display: block; width: 100%; }
+
+  /* Explicit fixed CSS heights prevent retina resize inflation */
+  #act1Chart { height: 220px; }
+  #act2Chart { height: 195px; }
+  #theaterStage { height: 225px; }
+  #loopCanvas { height: 175px; }
+  #curveMini { height: 195px; }
+  #destinyDial { height: 220px; }
+
+  .dial-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 9px 0; }
+  .dial-ctl { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
+  .dial-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 2px; }
+  input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+
+  .aside-note { background: var(--gold-soft); border-left: 4px solid var(--gold); padding: 9px 12px; border-radius: 4px; font-size: 0.83rem; margin-top: 11px; }
+  .aside-note.red { background: var(--crimson-soft); border-left-color: var(--crimson); }
+
+  .meter-label { display: flex; justify-content: space-between; font-size: 0.77rem; font-weight: 700; color: var(--emerald); margin-top: 10px; }
+  .meter { height: 24px; border: 1.5px solid var(--emerald); border-radius: 6px; overflow: hidden; display: flex; margin: 4px 0 6px; }
+  .m-sun { background: var(--gold); color: var(--emerald-deep); font-weight: 800; font-size: 0.77rem; display: grid; place-items: center; transition: width 0.25s; }
+  .m-moon { background: var(--crimson); color: #fff; font-weight: 800; font-size: 0.77rem; display: grid; place-items: center; transition: width 0.25s; }
+
+  .run-dots { display: flex; justify-content: center; gap: 6px; margin: 9px 0 11px; flex-wrap: wrap; }
+  .run-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg); font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; color: var(--muted); }
+  .run-dot.w { background: var(--emerald); border-color: var(--gold); color: var(--gold-light); }
+  .run-dot.l { background: var(--crimson); border-color: var(--crimson-2); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ==================== PROLOGUE OVERLAY ==================== -->
+<div id="introOverlay" role="dialog" aria-modal="true" aria-label="Opening Curtain-Raiser">
+  <div class="intro-frame">
+    <div class="intro-top">
+      <span class="intro-kicker" id="introKicker">PROLOGUE · 1 / 4</span>
+      <div class="intro-top-actions sans">
+        <button type="button" class="btn-top btn-lang" id="introLangBtn">切换中文</button>
+        <button type="button" class="btn-top" id="introSkipBtn">Skip ✕</button>
+      </div>
+    </div>
+    <div class="intro-canvas-wrap">
+      <canvas id="introCanvas"></canvas>
+    </div>
+    <div class="intro-copy">
+      <h2 id="introTitle">Two Sealed Rooms</h2>
+      <p id="introDesc"></p>
+    </div>
+    <div class="intro-controls">
+      <div class="intro-dots">
+        <button type="button" class="intro-dot active" data-slide="0" aria-label="Scene 1"></button>
+        <button type="button" class="intro-dot" data-slide="1" aria-label="Scene 2"></button>
+        <button type="button" class="intro-dot" data-slide="2" aria-label="Scene 3"></button>
+        <button type="button" class="intro-dot" data-slide="3" aria-label="Scene 4"></button>
+        <span class="intro-kbd sans">← / →</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-top" id="introPrevBtn">← Previous</button>
+        <button type="button" class="btn btn-gold" id="introNextBtn">Next Scene →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROGRAM NOTES DRAWER ==================== -->
+<div id="glossaryModal" role="dialog" aria-modal="true" aria-label="Program Notes">
+  <div class="glossary-drawer">
+    <button type="button" class="glossary-close sans" id="closeGlossaryBtn">Close ✕</button>
+    <div id="glossaryBody"></div>
+  </div>
+</div>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-crest" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 36 36">
+          <rect x="4" y="3" width="28" height="30" rx="3" fill="none" stroke="#C2963C" stroke-width="1.8"/>
+          <line x1="18" y1="6" x2="18" y2="30" stroke="#F3DFB1" stroke-width="1.6"/>
+          <circle cx="18" cy="18" r="6" fill="#113028" stroke="#C2963C" stroke-width="1.5"/>
+          <text x="18" y="21.5" font-size="9" text-anchor="middle" fill="#F3DFB1">✦</text>
+        </svg>
+      </div>
+      <div>
+        <h1 id="brandTitle">THE ENTANGLED THEATER</h1>
+      </div>
+    </div>
+    <div class="header-right sans">
+      <button id="glossaryBtn" class="btn-top" type="button">§ Program Notes</button>
+      <button id="replayIntroBtn" class="btn-top" type="button">✦ Prologue</button>
+      <button id="langBtn" class="btn-top btn-lang" type="button">切换中文</button>
+      <button id="muteBtn" class="btn-top" type="button">♪ Sound: On</button>
+    </div>
+  </div>
+</header>
+
+<nav class="acts" aria-label="Theater Acts">
+  <button class="act-btn active" data-tab="actI" id="tab1" type="button">Act I · Written Script</button>
+  <button class="act-btn" data-tab="actII" id="tab2" type="button">Act II · Entangled Light</button>
+  <button class="act-btn" data-tab="actIII" id="tab3" type="button">Act III · Secret Signals?</button>
+  <button class="act-btn" data-tab="actIV" id="tab4" type="button">Act IV · Tabletop Play</button>
+</nav>
+
+<main>
+  <div class="program-note">
+    <div id="ruleText"></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;" class="sans">
+      <span class="rule-pill rp-red" id="ruleDiff">Both Q1 → Different Masks</span>
+      <span class="rule-pill rp-grn" id="ruleSame">Other 3 Cases → Matching Masks</span>
+    </div>
+  </div>
+
+  <!-- ==================== ACT I ==================== -->
+  <section id="actI" class="panel active">
+    <div class="act-brief" id="brief1"></div>
+    <div class="grid-2">
+      <div class="folio">
+        <h2 id="a1Title">Set Your Pre-Written Script</h2>
+        <div class="script-grid">
+          <div class="script-card">
+            <label id="lblSa1">Alice · Hears Q1 (Q-01):</label>
+            <div class="choice-pair">
+              <button type="button" class="mask-card-btn" id="sa1_0" data-s="a1" data-v="0"><div class="mc-hdr"><span>SCRIPT</span><span>S-01</span></div><div class="mc-body"><span class="mc-sym">☀</span><span class="mc-lbl" data-i18n="sun">Sun</span></div></button>
+              <button type="button" class="mask-card-btn" id="sa1_1" data-s="a1" data-v="1"><div class="mc-hdr"><span>SCRIPT</span><span>S-02</span></div><div class="mc-body"><span class="mc-sym">☾</span><span class="mc-lbl" data-i18n="moon">Moon</span></div></button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label id="lblSa2">Alice · Hears Q2 (Q-02):</label>
+            <div class="choice-pair">
+              <button type="button" class="mask-card-btn" id="sa2_0" data-s="a2" data-v="0"><div class="mc-hdr"><span>SCRIPT</span><span>S-01</span></div><div class="mc-body"><span class="mc-sym">☀</span><span class="mc-lbl" data-i18n="sun">Sun</span></div></button>
+              <button type="button" class="mask-card-btn" id="sa2_1" data-s="a2" data-v="1"><div class="mc-hdr"><span>SCRIPT</span><span>S-02</span></div><div class="mc-body"><span class="mc-sym">☾</span><span class="mc-lbl" data-i18n="moon">Moon</span></div></button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label id="lblSb1">Bob · Hears Q1 (Q-01):</label>
+            <div class="choice-pair">
+              <button type="button" class="mask-card-btn" id="sb1_0" data-s="b1" data-v="0"><div class="mc-hdr"><span>SCRIPT</span><span>S-01</span></div><div class="mc-body"><span class="mc-sym">☀</span><span class="mc-lbl" data-i18n="sun">Sun</span></div></button>
+              <button type="button" class="mask-card-btn" id="sb1_1" data-s="b1" data-v="1"><div class="mc-hdr"><span>SCRIPT</span><span>S-02</span></div><div class="mc-body"><span class="mc-sym">☾</span><span class="mc-lbl" data-i18n="moon">Moon</span></div></button>
+            </div>
+          </div>
+          <div class="script-card">
+            <label id="lblSb2">Bob · Hears Q2 (Q-02):</label>
+            <div class="choice-pair">
+              <button type="button" class="mask-card-btn" id="sb2_0" data-s="b2" data-v="0"><div class="mc-hdr"><span>SCRIPT</span><span>S-01</span></div><div class="mc-body"><span class="mc-sym">☀</span><span class="mc-lbl" data-i18n="sun">Sun</span></div></button>
+              <button type="button" class="mask-card-btn" id="sb2_1" data-s="b2" data-v="1"><div class="mc-hdr"><span>SCRIPT</span><span>S-02</span></div><div class="mc-body"><span class="mc-sym">☾</span><span class="mc-lbl" data-i18n="moon">Moon</span></div></button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="loopCanvas"></canvas>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="play1">Rehearse 1 Round</button>
+          <button type="button" class="btn btn-gold" id="play200">Run 200 Rounds</button>
+          <button type="button" class="btn btn-line" id="playReset">Reset</button>
+        </div>
+        <div class="live-ticker" id="a1Ticker"></div>
+      </div>
+
+      <div class="folio">
+        <h2 id="a1ChartTitle">Scripted Win-Rate Curve</h2>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl" id="k1a">Rounds</div><div class="num" id="t1N">0</div></div>
+          <div class="kpi"><div class="lbl" id="k1b">Ovations</div><div class="num" id="t1W">0</div></div>
+          <div class="kpi"><div class="lbl" id="k1c">Win Rate</div><div class="num red" id="t1R">0.0%</div></div>
+        </div>
+        <div class="chart-box" style="margin-top:0;">
+          <canvas id="act1Chart"></canvas>
+        </div>
+        <div class="aside-note" id="a1Note"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ACT II ==================== -->
+  <section id="actII" class="panel">
+    <div class="act-brief" id="brief2"></div>
+    <div class="grid-2">
+      <div class="folio">
+        <h2 id="a2Title">Tilt the Tarot Light Filters</h2>
+        <div class="stage-box">
+          <canvas id="theaterStage"></canvas>
+        </div>
+        <div class="live-ticker" id="a2Ticker"></div>
+        <div class="dial-row">
+          <div class="dial-ctl"><div class="dial-top"><span id="dlA2">Alice · Q2 (R-01)</span><span id="taA2v">0°</span></div><input type="range" id="taA2" min="-90" max="90" step="2.5" value="0"></div>
+          <div class="dial-ctl"><div class="dial-top"><span id="dlA1">Alice · Q1 (R-02)</span><span id="taA1v">45°</span></div><input type="range" id="taA1" min="-90" max="90" step="2.5" value="45"></div>
+          <div class="dial-ctl"><div class="dial-top"><span id="dlB2">Bob · Q2 (R-03)</span><span id="taB2v">22.5°</span></div><input type="range" id="taB2" min="-90" max="90" step="2.5" value="22.5"></div>
+          <div class="dial-ctl"><div class="dial-top"><span id="dlB1">Bob · Q1 (R-04)</span><span id="taB1v">-22.5°</span></div><input type="range" id="taB1" min="-90" max="90" step="2.5" value="-22.5"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="qPlay1">Perform 1 Round</button>
+          <button type="button" class="btn btn-gold" id="qPlay400">Run 400 Rounds</button>
+          <button type="button" class="btn btn-line" id="qBest">Golden Angles (85.4%)</button>
+          <button type="button" class="btn btn-line" id="qClr">Clear</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2 id="a2ChartTitle">Scoreboard &amp; Angle Layout</h2>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl" id="k2a">Rounds</div><div class="num" id="t2N">0</div></div>
+          <div class="kpi"><div class="lbl" id="k2b">Observed</div><div class="num" id="t2R">0.0%</div></div>
+          <div class="kpi"><div class="lbl" id="k2c">Expected</div><div class="num" id="t2T">85.4%</div></div>
+        </div>
+        <div class="chart-box" style="margin-top:0;">
+          <canvas id="act2Chart"></canvas>
+        </div>
+        <div class="chart-box">
+          <canvas id="curveMini"></canvas>
+        </div>
+        <div class="quad-strip">
+          <div class="q-cell spec" id="qc11"><strong>(Q1, Q1) ≠</strong><div class="q-rate" id="qr11">—</div><div class="q-cnt" id="qn11">0</div></div>
+          <div class="q-cell" id="qc12"><strong>(Q1, Q2) =</strong><div class="q-rate" id="qr12">—</div><div class="q-cnt" id="qn12">0</div></div>
+          <div class="q-cell" id="qc21"><strong>(Q2, Q1) =</strong><div class="q-rate" id="qr21">—</div><div class="q-cnt" id="qn21">0</div></div>
+          <div class="q-cell" id="qc22"><strong>(Q2, Q2) =</strong><div class="q-rate" id="qr22">—</div><div class="q-cnt" id="qn22">0</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ACT III ==================== -->
+  <section id="actIII" class="panel">
+    <div class="act-brief" id="brief3"></div>
+    <div class="grid-2">
+      <div class="folio">
+        <h2 id="a3aTitle">Act III-A · Watch Bob’s Room Alone</h2>
+        <p class="lead" id="a3aLead"></p>
+        <div class="tarot-card-grid">
+          <button type="button" class="tarot-card-btn" id="curtA0">
+            <div class="tc-top"><span>ALICE · Q-02</span><span>0°</span></div>
+            <div class="tc-art"><svg width="38" height="38" viewBox="0 0 60 60"><rect x="10" y="5" width="40" height="50" rx="3" fill="none" stroke="#C2963C" stroke-width="2"/><line x1="30" y1="10" x2="30" y2="50" stroke="#113028" stroke-width="2.5"/><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#113028">✦</text></svg></div>
+            <div class="tc-title" id="curtA0Lbl">Alice 0° (+200)</div>
+            <div class="tc-sub" id="curtA0Sub">Upright</div>
+          </button>
+          <button type="button" class="tarot-card-btn" id="curtA45">
+            <div class="tc-top crim"><span>ALICE · Q-01</span><span>45°</span></div>
+            <div class="tc-art"><svg width="38" height="38" viewBox="0 0 60 60"><rect x="10" y="5" width="40" height="50" rx="3" fill="none" stroke="#C2963C" stroke-width="2"/><g transform="rotate(45 30 30)"><line x1="30" y1="10" x2="30" y2="50" stroke="#9E2A2B" stroke-width="2.5"/></g><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#9E2A2B">✦</text></svg></div>
+            <div class="tc-title" id="curtA45Lbl">Alice 45° (+200)</div>
+            <div class="tc-sub" id="curtA45Sub">45° Tilt</div>
+          </button>
+        </div>
+
+        <div class="meter-label"><span id="mLbl0">Alice at 0° → Bob sees:</span><span id="mCnt0">0</span></div>
+        <div class="meter"><div class="m-sun" id="sunBar0" style="width:50%;">☀ 50%</div><div class="m-moon" id="moonBar0" style="width:50%;">☾ 50%</div></div>
+
+        <div class="meter-label"><span id="mLbl45">Alice at 45° → Bob sees:</span><span id="mCnt45">0</span></div>
+        <div class="meter"><div class="m-sun" id="sunBar45" style="width:50%;">☀ 50%</div><div class="m-moon" id="moonBar45" style="width:50%;">☾ 50%</div></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="curtBoth">Compare Both (+200 Each)</button>
+          <button type="button" class="btn btn-line" id="curtReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2 id="a3bTitle">Act III-B · Try Guessing a Hidden Cue</h2>
+        <p class="lead" id="a3bLead"></p>
+        <div class="btn-row" style="margin-top:0;margin-bottom:9px;">
+          <button type="button" class="btn btn-gold" id="cueBlind">✦ Blind Test: Hide Alice’s Cue</button>
+        </div>
+        <div id="cueStage" style="margin-top:10px;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:0.85rem;"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-line" id="gCue0">Guess: Keep Playing</button>
+          <button type="button" class="btn btn-line" id="gCue1">Guess: Curtain Call</button>
+        </div>
+        <div class="aside-note red" id="cueVerdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ACT IV: TABLETOP LIGHT SIMULATOR ==================== -->
+  <section id="actIV" class="panel">
+    <div class="act-brief" id="brief4"></div>
+    <div class="grid-2">
+      <div class="folio">
+        <h2 id="a4Title">Step 1 · Pick the Two Cards on Your Table</h2>
+        <div class="script-grid">
+          <div class="script-card">
+            <label id="lblToA">Left Stage (Alice):</label>
+            <div class="tarot-card-grid">
+              <button type="button" class="tarot-card-btn" data-oa="0" id="toA0">
+                <div class="tc-top"><span>TAROT</span><span>R-01</span></div>
+                <div class="tc-art"><svg width="42" height="42" viewBox="0 0 60 60"><rect x="8" y="4" width="44" height="52" rx="4" fill="none" stroke="#C2963C" stroke-width="1.8"/><line x1="30" y1="9" x2="30" y2="51" stroke="#113028" stroke-width="2.4"/><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#113028">✦</text></svg></div>
+                <div class="tc-title">Q2 · 0°</div>
+                <div class="tc-sub" id="toA0Sub">0° Upright</div>
+              </button>
+              <button type="button" class="tarot-card-btn" data-oa="45" id="toA45">
+                <div class="tc-top crim"><span>TAROT</span><span>R-02</span></div>
+                <div class="tc-art"><svg width="42" height="42" viewBox="0 0 60 60"><rect x="8" y="4" width="44" height="52" rx="4" fill="none" stroke="#C2963C" stroke-width="1.8"/><g transform="rotate(45 30 30)"><line x1="30" y1="9" x2="30" y2="51" stroke="#9E2A2B" stroke-width="2.4"/></g><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#9E2A2B">✦</text></svg></div>
+                <div class="tc-title">Q1 · 45°</div>
+                <div class="tc-sub" id="toA45Sub">45° Tilt</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="script-card">
+            <label id="lblToB">Right Stage (Bob):</label>
+            <div class="tarot-card-grid">
+              <button type="button" class="tarot-card-btn" data-ob="22.5" id="toB225">
+                <div class="tc-top"><span>TAROT</span><span>R-03</span></div>
+                <div class="tc-art"><svg width="42" height="42" viewBox="0 0 60 60"><rect x="8" y="4" width="44" height="52" rx="4" fill="none" stroke="#C2963C" stroke-width="1.8"/><g transform="rotate(22.5 30 30)"><line x1="30" y1="9" x2="30" y2="51" stroke="#113028" stroke-width="2.4"/></g><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#113028">✦</text></svg></div>
+                <div class="tc-title">Q2 · 22.5°</div>
+                <div class="tc-sub" id="toB225Sub">22.5° Lean</div>
+              </button>
+              <button type="button" class="tarot-card-btn" data-ob="-22.5" id="toBm225">
+                <div class="tc-top crim"><span>TAROT</span><span>R-04</span></div>
+                <div class="tc-art"><svg width="42" height="42" viewBox="0 0 60 60"><rect x="8" y="4" width="44" height="52" rx="4" fill="none" stroke="#C2963C" stroke-width="1.8"/><g transform="rotate(-22.5 30 30)"><line x1="30" y1="9" x2="30" y2="51" stroke="#9E2A2B" stroke-width="2.4"/></g><circle cx="30" cy="30" r="8" fill="#FFFDF7" stroke="#C2963C" stroke-width="1.5"/><text x="30" y="34" font-size="11" text-anchor="middle" fill="#9E2A2B">✦</text></svg></div>
+                <div class="tc-title">Q1 · -22.5°</div>
+                <div class="tc-sub" id="toBm225Sub">−22.5° Counter</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;margin-top:9px;cursor:pointer;">
+          <input type="checkbox" id="theaterEve">
+          <span id="eveChkLbl">Optional extra: Someone peeks at the light behind the curtain (Card E-05)</span>
+        </label>
+        <div class="aside-note red" id="eveExplain" style="display:none;margin-top:8px;"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="toCast">✦ Shine Light &amp; Reveal</button>
+          <button type="button" class="btn btn-line" id="toReset">Start Fresh</button>
+        </div>
+      </div>
+
+      <div class="folio">
+        <h2 id="a4LedgerTitle">Step 2 · Light Reveal &amp; 10-Round Ledger</h2>
+        <div class="chart-box" style="margin-top:0;margin-bottom:10px;">
+          <canvas id="destinyDial"></canvas>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl" id="k4a">Rounds</div><div class="num" id="toN">0</div></div>
+          <div class="kpi"><div class="lbl" id="k4b">Ovations</div><div class="num" id="toW">0</div></div>
+          <div class="kpi"><div class="lbl" id="k4c">Win Rate</div><div class="num" id="toR">—</div></div>
+        </div>
+        <div class="run-dots" id="runDots"></div>
+        <div class="live-ticker" id="toBox" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  // ==================== CANVAS DPI & ASPECT HELPER ====================
+  // Prevents Retina canvas height inflation by reading CSS box width/height
+  // and only reallocating the backing store when pixel dimensions change.
+  function fitCanvas(canvas, logicalH) {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.floor(rect.width);
+    if (W < 10) return null;
+    let H = logicalH;
+    if (H) {
+      if (canvas.style.height !== H + 'px') canvas.style.height = H + 'px';
+    } else {
+      H = Math.floor(rect.height);
+    }
+    if (H < 10) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pw = Math.round(W * dpr);
+    const ph = Math.round(H * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, W, H };
+  }
+
+  // ==================== BILINGUAL COPY ====================
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  let lang = urlLang === 'zh' ? 'zh' : 'en';
+  const I18N = {
+    en: {
+      pageTitle: 'The Entangled Theater',
+      brandTitle: 'THE ENTANGLED THEATER',
+      glossaryBtn: '§ Program Notes',
+      closeGlossary: 'Close ✕',
+      replayIntro: '✦ Prologue',
+      langBtn: '切换中文',
+      audioOn: '♪ Sound: On',
+      audioOff: '♪ Sound: Off',
+      tab1: 'Act I · Written Script',
+      tab2: 'Act II · Entangled Light',
+      tab3: 'Act III · Secret Signals?',
+      tab4: 'Act IV · Tabletop Play',
+      ruleText: '<strong>Rules:</strong> No signals pass the curtain; each dancer gets <code>Q1</code> or <code>Q2</code> and raises ☀ or ☾.',
+      ruleTextLight: '<strong>Rules:</strong> Beam passes straight through (<span style="color:#9E2A2B;font-weight:700;">red</span>) → ☀ Sun; deflects (<span style="color:#1A6B4B;font-weight:700;">green</span>) → ☾ Moon.',
+      ruleDiff: 'Both Q1 → Different Masks',
+      ruleSame: 'Other 3 → Matching Masks',
+      sun: 'Sun', moon: 'Moon',
+      brief1: '<strong>What to try here:</strong> Before the curtain drops, decide which mask Alice and Bob will raise for each question, then run 200 rounds to see why no written plan can beat 75%.',
+      a1Title: 'Set Your Pre-Written Script',
+      lblSa1: 'Alice · Hears Q1 (Q-01):', lblSa2: 'Alice · Hears Q2 (Q-02):',
+      lblSb1: 'Bob · Hears Q1 (Q-01):', lblSb2: 'Bob · Hears Q2 (Q-02):',
+      play1: 'Rehearse 1 Round', play200: 'Run 200 Rounds', playReset: 'Reset',
+      a1TickerInit: 'Rehearse one round or run 200 rounds to watch the win rate settle.',
+      a1ChartTitle: 'Scripted Win-Rate Curve',
+      k1a: 'Rounds', k1b: 'Ovations', k1c: 'Win Rate',
+      a1Note: '<strong>Why 75% is the ceiling:</strong> Following the three green matching edges forces the top two to match, clashing with the red “must differ” rule. Always raising the same mask reliably hits 75%, and even rolling dice to switch scripts cannot pass 75%.',
+      brief2: '<strong>What to try here:</strong> Set aside the script and tilt the Tarot light filters instead. Run 400 rounds to watch the win rate climb to 85.4%.',
+      a2Title: 'Tilt the Tarot Light Filters',
+      a2TickerInit: 'Click “Perform 1 Round” to shine entangled light from the chandelier through both Tarot filters.',
+      dlA2: 'Alice · Q2 (R-01)', dlA1: 'Alice · Q1 (R-02)', dlB2: 'Bob · Q2 (R-03)', dlB1: 'Bob · Q1 (R-04)',
+      qPlay1: 'Perform 1 Round', qPlay400: 'Run 400 Rounds', qBest: 'Golden Angles (85.4%)', qClr: 'Clear',
+      a2ChartTitle: 'Scoreboard & Angle Layout',
+      k2a: 'Rounds', k2b: 'Observed', k2c: 'Expected',
+      brief3: '<strong>What to try here:</strong> Test whether this light can send a secret message across the curtain. Step inside Bob’s room alone and see if you can tell which angle Alice chose.',
+      a3aTitle: 'Act III-A · Watch Bob’s Room Alone',
+      a3aLead: 'Flip Alice between 0° and 45° for 200 rounds each: Bob’s meter stays 50/50 either way.',
+      curtA0Lbl: 'Alice 0° (+200)', curtA0Sub: 'Upright (R-01)',
+      curtA45Lbl: 'Alice 45° (+200)', curtA45Sub: '45° Tilt (R-02)',
+      mLbl0: 'Alice at 0° → Bob sees:', mLbl45: 'Alice at 45° → Bob sees:',
+      curtBoth: 'Compare Both (+200 Each)', curtReset: 'Reset',
+      a3bTitle: 'Act III-B · Try Guessing a Hidden Cue',
+      a3bLead: 'Code: 0° = “Keep Playing”, 45° = “Curtain Call.” Click “Blind Test” to hide Alice’s angle and guess from Bob’s 50 results.',
+      cueBlind: '✦ Blind Test: Hide Alice’s Cue',
+      cueInit: 'Click “Blind Test” above and try guessing Alice’s hidden cue from Bob’s 50 masks.',
+      gCue0: 'Guess: Keep Playing', gCue1: 'Guess: Curtain Call',
+      cueVerdictInit: '<strong>Your guess hovers near 50%—pure coin-flip luck.</strong> Nor can Bob copy the incoming light a hundred times to test multiple angles: nature forbids cloning an unknown photon (<em>The Prestige</em>, E-01).',
+      brief4: '<strong>What this is for:</strong> A live light reveal for the 44 printed cards—rotate your cards on the table, pick the same two on the left, and score 10 rounds (8/10 beats 75%).',
+      a4Title: 'Step 1 · Pick the Two Cards on Your Table',
+      lblToA: 'Left Stage (Alice):', lblToB: 'Right Stage (Bob):',
+      toA0Sub: '0° Upright', toA45Sub: '45° Tilt', toB225Sub: '22.5° Lean', toBm225Sub: '−22.5° Counter',
+      eveChkLbl: 'Optional extra: Someone peeks at the light behind the curtain (Card E-05)',
+      eveExplain: '<strong>Someone is peeking (Eavesdropper demo):</strong> If a spy (Eve) peeks backstage, the link breaks and expected win rate drops below 75% (~67.7%)—how quantum encryption catches listeners.',
+      toCast: '✦ Shine Light & Reveal', toReset: 'Start Fresh',
+      a4LedgerTitle: 'Step 2 · Light Reveal & 10-Round Ledger',
+      k4a: 'Rounds', k4b: 'Ovations', k4c: 'Win Rate',
+      toInit: 'Pick both cards, then click “Shine Light & Reveal.”',
+      cLimit: 'Classical 75%', qLimit: 'Quantum 85.4%',
+      chartPrompt: 'Run rounds on the left to plot the curve',
+      stageL: 'Alice Filter', stageR: 'Bob Filter', sourceLbl: 'Central Chandelier',
+      introSkip: 'Skip ✕', introPrev: '← Previous', introNext: 'Next Scene →', introEnter: '✦ Raise the Curtain',
+      introSlides: [
+        {
+          kicker: 'PROLOGUE · SCENE 1 / 4',
+          title: 'Two Sealed Rooms',
+          desc: 'Two dancers, Alice and Bob, stand in separate rooms. Each will receive a question and decide which mask to raise. They may plan beforehand, but once the curtain drops between them, no signal can pass through.'
+        },
+        {
+          kicker: 'PROLOGUE · SCENE 2 / 4',
+          title: 'The Rules of the Show',
+          desc: 'When the show begins, the Host slips Q1 or Q2 at random under each door. Among the four possible combinations, only when both receive Q1 must they raise different masks; in the other three cases, their masks must match.'
+        },
+        {
+          kicker: 'PROLOGUE · SCENE 3 / 4',
+          title: 'The Best Script (75%)',
+          desc: 'Follow the three matching edges around the square above, and the top two answers are forced to match—colliding head-on with the top “different” rule. Always raising the same mask reliably hits 75%, and even rolling dice to switch scripts cannot beat 75% in the long run.'
+        },
+        {
+          kicker: 'PROLOGUE · SCENE 4 / 4',
+          title: 'A Way Out?',
+          desc: 'A central chandelier sends a pair of entangled light beams into the two rooms. Each dancer uses their Tarot card as a light filter set to the angles above: if the beam passes through, raise ☀ Sun; if it deflects, raise ☾ Moon. On one side alone the result is pure chance, yet together the match rate depends only on the angle between the two cards. Because polarized light changes slowly at small tilts, all four pairs reach 85.4%, crossing the 75% ceiling.'
+        }
+      ],
+      glossaryHTML: `
+        <h2>§ Program Notes &amp; Course Connections</h2>
+        <p><em>The Entangled Theater</em> pairs a 44-card tabletop deck with this live simulator, tying Bell’s theorem to five core themes from CCST 9077:</p>
+        <h3>1. The Four-Corner Trap (CHSH &amp; Bell’s Theorem)</h3>
+        <p>If Alice and Bob carry pre-written answers into isolated rooms ("local hidden variables"), their four rules form a closed cycle: <code>A1 = B2 = A2 = B1 ≠ A1</code>. No assignment of Sun and Moon can satisfy all four edges at once, capping the classical win rate at <strong>3/4 = 75%</strong>.</p>
+        <h3>2. Polarized Sunglasses &amp; cos²(Δθ) (85.4%)</h3>
+        <p>In Act II, the central chandelier emits the entangled Bell state <code>|Φ⁺⟩</code>. Rotating a Tarot card acts like tilting a polarized lens: at 0° apart, twin photons always match (100%); at 90° apart, they always differ (100%). Because <strong>cos²(Δθ)</strong> arches gently at first, a 22.5° difference preserves <strong>85.36%</strong> agreement and a 67.5° difference yields <strong>85.36%</strong> disagreement—lifting all four prompt pairs above 75%.</p>
+        <h3>3. Dalí’s Soft Clocks &amp; No-Signaling (E-03, E-04 · Lectures 1 &amp; 3)</h3>
+        <p>Like Einstein’s causal separation—and Kieślowski’s <em>The Double Life of Véronique</em> (E-02)—entanglement binds two outcomes into a single whole without sending anything across space. Looking at Bob’s room alone always yields a 50/50 coin toss, so no message can ever be smuggled faster than light.</p>
+        <h3>4. <em>The Prestige</em> &amp; No-Cloning (E-01 · Lecture 2)</h3>
+        <p>In Christopher Nolan’s <em>The Prestige</em>, a magician duplicates himself with a Tesla machine. Quantum physics forbids cloning an unknown state: if Bob could copy his incoming photon a hundred times, he could measure along multiple axes and read Alice’s chosen angle immediately.</p>
+        <h3>5. Eve Behind the Curtain &amp; E91 Cryptography (E-05 · Lecture 5)</h3>
+        <p>When an eavesdropper peeks backstage in Act IV, the measurement collapses the entangled state into a classical mixture, dropping expected rapport from 85.4% to ~67.7%. Artur Ekert’s 1991 quantum key protocol uses this Bell-test drop to expose wiretaps.</p>
+      `
+    },
+    zh: {
+      pageTitle: '双生剧院',
+      brandTitle: '双生剧院',
+      glossaryBtn: '§ 节目册导读',
+      closeGlossary: '关闭 ✕',
+      replayIntro: '✦ 重看序幕',
+      langBtn: 'English',
+      audioOn: '♪ 音效：开',
+      audioOff: '♪ 音效：关',
+      tab1: '第一幕 · 事前写剧本',
+      tab2: '第二幕 · 纠缠微光破局',
+      tab3: '第三幕 · 能隔空传信吗？',
+      tab4: '第四幕 · 实体牌开奖台',
+      ruleText: '<strong>规则：</strong> 幕布落下后无法通信，各收 <code>Q1</code> 或 <code>Q2</code> 后举 ☀ 或 ☾。',
+      ruleTextLight: '<strong>规则：</strong> 微光直接穿牌（<span style="color:#9E2A2B;font-weight:700;">红</span>）举「☀ 日」，偏折（<span style="color:#1A6B4B;font-weight:700;">绿</span>）举「☾ 月」。',
+      ruleDiff: '同时收到 Q1 → 不同面具',
+      ruleSame: '其余三种 → 相同面具',
+      sun: '日', moon: '月',
+      brief1: '<strong>本幕体验：亲自试试「事前写剧本」。</strong>幕布落下前，先帮 Alice 和 Bob 定好收到什么题举什么面具，再连演 200 场，看看为什么怎么写都跨不过 75%。',
+      a1Title: '设计事前剧本',
+      lblSa1: 'Alice · 收到 Q1 (Q-01)：', lblSa2: 'Alice · 收到 Q2 (Q-02)：',
+      lblSb1: 'Bob · 收到 Q1 (Q-01)：', lblSb2: 'Bob · 收到 Q2 (Q-02)：',
+      play1: '试演 1 场', play200: '连演 200 场', playReset: '重置',
+      a1TickerInit: '点选“试演 1 场”或“连演 200 场”，看胜率最终停在哪里。',
+      a1ChartTitle: '事前剧本胜率曲线',
+      k1a: '场次', k1b: '喝彩', k1c: '胜率',
+      a1Note: '<strong>为什么最多赢 75%：</strong> 顺着正方形三条绿边绕上去，顶部两人必然相同，正好撞上红色“不同”边。永远只举同款面具就能稳拿 75%，哪怕掷骰子随机换剧本也无法突破 75%。',
+      brief2: '<strong>本幕体验：换成「水晶灯 + 塔罗滤光片」。</strong>不用死剧本，改按角度摆好滤光牌，点「连演 400 场」亲眼看胜率冲上 85.4%。',
+      a2Title: '摆好滤光牌角度',
+      a2TickerInit: '点击“演出 1 场”，让中央水晶灯的微光同时穿过两张塔罗滤光片。',
+      dlA2: 'Alice · Q2 (R-01)', dlA1: 'Alice · Q1 (R-02)', dlB2: 'Bob · Q2 (R-03)', dlB1: 'Bob · Q1 (R-04)',
+      qPlay1: '演出 1 场', qPlay400: '连演 400 场', qBest: '黄金角度 (85.4%)', qClr: '清空',
+      a2ChartTitle: '四组战绩与夹角图',
+      k2a: '场次', k2b: '实测', k2c: '理论',
+      brief3: '<strong>本幕体验：验证这束光能不能「隔着幕布发暗号」。</strong>如果 Alice 一转牌、Bob 那边就会跟着变，就能隔空发消息了。点下方按钮，站在 Bob 房间里亲自试试看能不能猜出 Alice 动没动牌。',
+      a3aTitle: '第三幕 A · 只看 Bob 的房间',
+      a3aLead: '让 Alice 分别竖在 0° 和歪在 45° 各测 200 场，Bob 屋里永远是一半 ☀ 日、一半 ☾ 月。',
+      curtA0Lbl: 'Alice 0° (+200场)', curtA0Sub: '竖立 (R-01)',
+      curtA45Lbl: 'Alice 45° (+200场)', curtA45Sub: '斜倾 (R-02)',
+      mLbl0: 'Alice 选 0° → Bob 看到：', mLbl45: 'Alice 选 45° → Bob 看到：',
+      curtBoth: '双边各测 200 场对比', curtReset: '清空',
+      a3bTitle: '第三幕 B · 亲自盲猜暗号',
+      a3bLead: '约定：0° =「继续演出」，45° =「立刻谢幕」。点「盲测」藏起 Alice 的牌，凭 Bob 屋里 50 次记录猜一猜。',
+      cueBlind: '✦ 盲测：让 Alice 偷偷发一条暗号',
+      cueInit: '点上方「盲测」，只凭 Bob 房间里的 50 次日/月统计，猜猜 Alice 选了哪条暗号。',
+      gCue0: '猜：继续演出', gCue1: '猜：立刻谢幕',
+      cueVerdictInit: '<strong>命中率永远在 50% 左右，跟猜硬币一样。</strong> Bob 也不能把射进来的微光复制一百份反复测——自然界禁止完美复制未知光子（电影《致命魔术》彩蛋 E-01）。',
+      brief4: '<strong>本幕用途：</strong>线下玩 44 张实体牌时的现场开奖台——桌上摆好牌后，左侧选对应两张点开奖，记满 10 局（赢 8 局破 75%）。',
+      a4Title: '第一步 · 选出桌上摆好的两张牌',
+      lblToA: '左舞台 (Alice)：', lblToB: '右舞台 (Bob)：',
+      toA0Sub: '0° 竖立', toA45Sub: '45° 倾斜', toB225Sub: '22.5° 右倾', toBm225Sub: '−22.5° 左倾',
+      eveChkLbl: '可选彩蛋：有人在幕布后偷看这束光（实体卡 E-05）',
+      eveExplain: '<strong>幕后有人偷看（防窃听演示）：</strong> 一旦第三个人半路偷看，微光就会退化成死板剧本，胜率从 85.4% 暴跌到约 67.7%（跌破 75% 红线）——量子加密正靠这个跌幅抓窃听者。',
+      toCast: '✦ 点亮水晶灯 · 本局开奖', toReset: '重开一轮（清零）',
+      a4LedgerTitle: '第二步 · 现场开奖与 10 局记分',
+      k4a: '场次', k4b: '喝彩', k4c: '胜率',
+      toInit: '选好两张牌后点「点亮水晶灯 · 本局开奖」。',
+      cLimit: '经典上限 75%', qLimit: '量子 85.4%',
+      chartPrompt: '点击左侧按钮开演，绘制曲线',
+      stageL: 'Alice 滤光片', stageR: 'Bob 滤光片', sourceLbl: '中央水晶灯',
+      introSkip: '跳过 ✕', introPrev: '← 上一幕', introNext: '下一幕 →', introEnter: '✦ 拉开帷幕',
+      introSlides: [
+        {
+          kicker: '序幕 · 1 / 4',
+          title: '两间隔断的房间',
+          desc: '两位舞者 Alice 和 Bob 分别站在自己房间里，将会收到一个问题，并决定举哪种面具。他们事先可以沟通，中间那道幕布落下后，任何信号都无法穿过。'
+        },
+        {
+          kicker: '序幕 · 2 / 4',
+          title: '演出规则',
+          desc: '演出开始，主持人分别往两扇门下随机塞入 Q1 或 Q2，在可能的四种组合中，只有二者同时收到 Q1 时要求举起不同面具，其他情况则要求相同面具。'
+        },
+        {
+          kicker: '序幕 · 3 / 4',
+          title: '最优策略',
+          desc: '如上图，顺着三条“相同”边绕一圈，顶部两人必然相同，正好撞上“不同”边，因此剧本最优胜率为75%。两人永远只举相同面具，就能稳定达到75%胜率。哪怕二人掷骰子随机换剧本，多轮测试下也无法突破75%上限。'
+        },
+        {
+          kicker: '序幕 · 4 / 4',
+          title: '破局？',
+          desc: '剧院中央的水晶灯向两房间各射出一束同源的纠缠微光。两位舞者把手中的塔罗牌当作滤光片，按上图摆好朝向，微光穿牌便举「☀ 日」，偏折便举「☾ 月」。单看一边纯属随机，合起来看，相同概率只由两张牌的夹角决定；因为偏振光在角度微偏时变化很慢，图中四组齐齐冲到 85.4%，越过了 75% 上限。借着这束光，二人似乎找到了更优解。'
+        }
+      ],
+      glossaryHTML: `
+        <h2>§ 节目册导读与课程彩蛋</h2>
+        <p>《双生剧院》将 44 张实体塔罗牌与网页模拟器结合，对应 CCST 9077 的五个核心主题：</p>
+        <h3>1. 不可能的正方形（CHSH 博弈与贝尔定理）</h3>
+        <p>若 Alice 和 Bob 只靠入场前背好的暗号作答（定域隐变量），四条规则构成闭环：<code>A1 = B2 = A2 = B1 ≠ A1</code>。无论怎么填写日与月，总有一条边必然违背，经典胜率被锁死在 <strong>3/4 = 75%</strong>。</p>
+        <h3>2. 偏光滤光片与 cos²(Δθ)（85.4%）</h3>
+        <p>第二幕中央水晶灯发出纠缠态 <code>|Φ⁺⟩</code>。旋转塔罗牌就像转动偏光镜片：角度差 0° 时 100% 相同，差 90° 时 100% 相反。由于 <strong>cos²(Δθ)</strong> 在小角度附近变化很慢，差 22.5° 时仍有 <strong>85.36%</strong> 同向，差 67.5° 时有 <strong>85.36%</strong> 反向，把四种组合一起抬过 75%。</p>
+        <h3>3. 达利的软时钟与单边观众席（E-03, E-04 · 第 1、3 讲）</h3>
+        <p>正如爱因斯坦的因果隔绝与电影《薇罗妮卡的双重生活》（E-02），纠缠把两个结果绑成一个整体，但不会跨越空间传递信号。只看 Bob 这一侧的观众席永远是 50/50 随机分布。</p>
+        <h3>4. 《致命魔术》与不可克隆定理（E-01 · 第 2 讲）</h3>
+        <p>诺兰电影《致命魔术》里魔术师靠机器不断复制自己。量子力学禁止完美克隆未知量子态：若 Bob 能把射来的微光复制一百份，就能同时测两个方向并瞬间读出 Alice 的摆角。</p>
+        <h3>5. 幕后偷窥者 Eve 与 E91 量子密码（E-05 · 第 5 讲）</h3>
+        <p>第四幕触发 Eve 偷看后，纠缠态塌缩为经典分布，理论默契率从 85.4% 跌破红线到 ~67.7%。现实中的 E91 量子密钥分发协议正是靠检查这个跌幅来发现窃听者。</p>
+      `
+    }
+  };
+  const t = k => I18N[lang][k];
+
+  // ==================== WEB AUDIO ====================
+  let audioCtx = null, muted = false;
+  function chime(freq, dur) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.14));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (dur || 0.14));
+    } catch (e) {}
+  }
+
+  // ==================== REUSABLE CANVAS HELPERS ====================
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw, headSize) {
+    const hs = headSize || 7;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hs * Math.cos(ang - 0.45), y2 - hs * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - hs * Math.cos(ang + 0.45), y2 - hs * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChandelier(ctx, cx, topY, scale) {
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, topY);
+    ctx.scale(s, s);
+    // Warm glow
+    const glow = ctx.createRadialGradient(0, 26, 4, 0, 26, 36);
+    glow.addColorStop(0, 'rgba(243,210,115,0.68)');
+    glow.addColorStop(0.55, 'rgba(243,210,115,0.18)');
+    glow.addColorStop(1, 'rgba(243,210,115,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 26, 36, 0, Math.PI * 2); ctx.fill();
+
+    // Stem & arms
+    ctx.strokeStyle = '#9D7524'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, 30);
+    ctx.moveTo(-22, 20); ctx.quadraticCurveTo(-11, 28, 0, 22);
+    ctx.moveTo(22, 20); ctx.quadraticCurveTo(11, 28, 0, 22);
+    ctx.moveTo(-14, 13); ctx.quadraticCurveTo(-7, 19, 0, 15);
+    ctx.moveTo(14, 13); ctx.quadraticCurveTo(7, 19, 0, 15);
+    ctx.stroke();
+
+    // Candle bulbs
+    [[-22, 17], [-14, 10], [0, 30], [14, 10], [22, 17]].forEach(([bx, by]) => {
+      ctx.fillStyle = '#FFF7D6';
+      ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    // Bottom crystal drop
+    ctx.fillStyle = '#F7DF94';
+    ctx.beginPath(); ctx.moveTo(0, 33); ctx.lineTo(-4, 39); ctx.lineTo(0, 44); ctx.lineTo(4, 39); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMiniTarotCard(ctx, cx, cy, w, h, deg, theme, mask) {
+    const isRed = theme === 'red';
+    const rim = isRed ? '#9E2A2B' : '#1A473B';
+    const fill = isRed ? '#F7E7E5' : '#ECF3EE';
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 3); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 0.9;
+    ctx.strokeRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5);
+
+    // Center axis line representing polarizer slit
+    ctx.strokeStyle = rim; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, -h / 2 + 4); ctx.lineTo(0, h / 2 - 4); ctx.stroke();
+
+    // Small starburst medallion
+    ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h) * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = rim;
+    ctx.font = `bold ${Math.max(8, Math.round(w * 0.38))}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(mask === 0 ? '☀' : (mask === 1 ? '☾' : '✦'), 0, 0.5);
+    ctx.restore();
+  }
+
+  function drawBrace(ctx, x1, x2, y, depth, color, lw) {
+    const mid = (x1 + x2) / 2;
+    const d = depth || 7;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw || 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.quadraticCurveTo(x1 + 6, y + d, mid - 6, y + d);
+    ctx.lineTo(mid, y + d + 3);
+    ctx.lineTo(mid + 6, y + d);
+    ctx.quadraticCurveTo(x2 - 6, y + d, x2, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawParchmentPlate(ctx, W, H) {
+    ctx.fillStyle = '#FAF5EB';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#C2963C';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(6, 6, W - 12, H - 12);
+    ctx.strokeStyle = 'rgba(194,150,60,0.42)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10, 10, W - 20, H - 20);
+  }
+
+  function drawTextPill(ctx, cx, cy, text, font, fg, bg, border, padX, h) {
+    ctx.save();
+    ctx.font = font;
+    const tw = ctx.measureText(text).width;
+    const pw = Math.max(h || 20, tw + (padX || 18));
+    const ph = h || 22;
+    ctx.fillStyle = bg || '#FAF5EB';
+    ctx.beginPath();
+    ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, ph / 2);
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function drawDividerCurtain(ctx, cx, topY, botY, halfW) {
+    const hw = halfW || 8;
+    const h = Math.max(8, botY - topY);
+    ctx.save();
+    // Brass rod at top
+    ctx.strokeStyle = '#9D7524'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(cx - hw - 4, topY); ctx.lineTo(cx + hw + 4, topY); ctx.stroke();
+    // Crimson velvet curtain body
+    const g = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0);
+    g.addColorStop(0, '#74191B');
+    g.addColorStop(0.35, '#A62E30');
+    g.addColorStop(0.65, '#861D1F');
+    g.addColorStop(1, '#74191B');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, topY + 1);
+    ctx.lineTo(cx + hw, topY + 1);
+    ctx.lineTo(cx + hw, botY - 3);
+    ctx.quadraticCurveTo(cx + hw * 0.5, botY + 2, cx, botY - 2);
+    ctx.quadraticCurveTo(cx - hw * 0.5, botY + 2, cx - hw, botY - 3);
+    ctx.closePath();
+    ctx.fill();
+    // Gold edge trim & bottom hem
+    ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 1.1;
+    ctx.stroke();
+    // Subtle vertical pleat lines
+    if (h > 20 && hw >= 5) {
+      ctx.strokeStyle = 'rgba(243,223,177,0.32)'; ctx.lineWidth = 1;
+      [-0.4, 0.3].forEach(r => {
+        ctx.beginPath();
+        ctx.moveTo(cx + hw * r, topY + 3);
+        ctx.lineTo(cx + hw * r, botY - 4);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  // ==================== PROLOGUE ANIMATION ====================
+  let introSlide = 0, introAnimT = 0, introRaf = null;
+  function renderIntroText() {
+    const s = I18N[lang].introSlides[introSlide];
+    document.getElementById('introKicker').textContent = s.kicker;
+    document.getElementById('introTitle').textContent = s.title;
+    document.getElementById('introDesc').textContent = s.desc;
+    document.getElementById('introSkipBtn').textContent = t('introSkip');
+    document.getElementById('introPrevBtn').textContent = t('introPrev');
+    document.getElementById('introNextBtn').textContent = introSlide === 3 ? t('introEnter') : t('introNext');
+    document.getElementById('introPrevBtn').style.visibility = introSlide === 0 ? 'hidden' : 'visible';
+    document.querySelectorAll('.intro-dot').forEach((d, i) => d.classList.toggle('active', i === introSlide));
+  }
+
+  function drawIntroFrame() {
+    const c = document.getElementById('introCanvas');
+    const overlay = document.getElementById('introOverlay');
+    if (!c || overlay.classList.contains('hidden')) return;
+    const fit = fitCanvas(c, null);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    drawParchmentPlate(ctx, W, H);
+
+    const compact = W < 520;
+    if (introSlide === 0) {
+      // Scene 1: Two Separate Rooms + Lowering Divider Curtain
+      const roomW = Math.min(185, W * 0.34);
+      const roomH = Math.min(180, H * 0.68);
+      const ry = (H - roomH) / 2 + 4;
+      const xL = W * 0.25 - roomW / 2, xR = W * 0.75 - roomW / 2;
+
+      [[xL, 'Alice'], [xR, 'Bob']].forEach(([rx, name], idx) => {
+        ctx.fillStyle = '#FFFDF7';
+        ctx.strokeStyle = '#1A473B';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(rx, ry, roomW, roomH, 6); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#113028';
+        ctx.font = `bold ${compact ? 12 : 14}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(name, rx + roomW / 2, ry + 26);
+
+        // Two mask choices (Sun / Moon)
+        ctx.font = `${compact ? 22 : 26}px serif`;
+        ctx.fillText('☀   ☾', rx + roomW / 2, ry + roomH * 0.52);
+
+        // Door slot at bottom
+        const sw = roomW * 0.62;
+        ctx.fillStyle = '#F7EED8';
+        ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.roundRect(rx + (roomW - sw) / 2, ry + roomH - 36, sw, 22, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5C6660';
+        ctx.font = `bold ${compact ? 9.5 : 10.5}px sans-serif`;
+        ctx.fillText(lang === 'en' ? 'Q1 or Q2 ?' : '等待题目 Q1 / Q2', rx + roomW / 2, ry + roomH - 21);
+      });
+
+      // Lowering central divider curtain from top border down to bottom border with brief hold
+      const cyc = (introAnimT * 0.35) % 1.45;
+      const p = Math.min(1, cyc);
+      const ease = 1 - Math.pow(1 - p, 2);
+      const curtTop = 11;
+      const curtBot = curtTop + Math.max(6, (H - 22) * ease);
+      drawDividerCurtain(ctx, W / 2, curtTop, curtBot, 10);
+
+      drawTextPill(
+        ctx, W / 2, H / 2,
+        lang === 'en' ? 'CURTAIN DROPS · NO SIGNAL' : '幕布落下后 · 无法通信',
+        `bold ${compact ? 9.5 : 10.5}px sans-serif`,
+        '#9E2A2B', '#FAF5EB', '#9E2A2B', 20, 24
+      );
+    } else if (introSlide === 1) {
+      // Scene 2: The Rules of the Show (2-panel clean infographic)
+      const pw = Math.min(290, W * 0.42);
+      const ph = Math.min(190, H * 0.72);
+      const py = (H - ph) / 2 + 2;
+      const lx = W * 0.27 - pw / 2, rx = W * 0.73 - pw / 2;
+
+      // Left crimson card: (Q1, Q1) -> Opposite
+      ctx.fillStyle = '#F9E6E6';
+      ctx.strokeStyle = '#9E2A2B'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(lx, py, pw, ph, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9E2A2B';
+      ctx.fillRect(lx, py, pw, 30);
+      ctx.fillStyle = '#FFFDF7'; ctx.font = `bold ${compact ? 11 : 12.5}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(lang === 'en' ? 'ONLY EXCEPTION · (Q1, Q1)' : '唯一例外 · 同时收到 Q1', lx + pw / 2, py + 20);
+      ctx.fillStyle = '#1E2421'; ctx.font = `bold ${compact ? 13 : 15}px Georgia, serif`;
+      ctx.fillText('(Q1, Q1)', lx + pw / 2, py + ph * 0.42);
+      ctx.fillStyle = '#9E2A2B'; ctx.font = `bold ${compact ? 22 : 26}px serif`;
+      ctx.fillText('☀  ≠  ☾', lx + pw / 2, py + ph * 0.64);
+      ctx.font = `bold ${compact ? 11 : 12.5}px sans-serif`;
+      ctx.fillText(lang === 'en' ? 'Different Masks Win' : '必须举不同面具', lx + pw / 2, py + ph - 18);
+
+      // Right emerald card: other 3 pairs -> Match
+      ctx.fillStyle = '#EDF6F1';
+      ctx.strokeStyle = '#113028'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(rx, py, pw, ph, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#113028';
+      ctx.fillRect(rx, py, pw, 30);
+      ctx.fillStyle = '#F3DFB1'; ctx.font = `bold ${compact ? 11 : 12.5}px sans-serif`;
+      ctx.fillText(lang === 'en' ? 'OTHER 3 COMBINATIONS' : '其余三种组合', rx + pw / 2, py + 20);
+      ctx.fillStyle = '#113028'; ctx.font = `bold ${compact ? 11.5 : 13.5}px Georgia, serif`;
+      ctx.fillText('(Q1, Q2) · (Q2, Q1) · (Q2, Q2)', rx + pw / 2, py + ph * 0.42);
+      ctx.font = `bold ${compact ? 22 : 26}px serif`;
+      ctx.fillText('☀ = ☀   /   ☾ = ☾', rx + pw / 2, py + ph * 0.64);
+      ctx.font = `bold ${compact ? 11 : 12.5}px sans-serif`;
+      ctx.fillText(lang === 'en' ? 'Matching Masks Win' : '必须举相同面具', rx + pw / 2, py + ph - 18);
+    } else if (introSlide === 2) {
+      // Scene 3: Attachment 1 Impossible Square Loop (minimal symbols, no mask icon inside boxes)
+      const cx = W / 2, cy = H * 0.51;
+      const dx = Math.min(180, W * 0.27), dy = Math.min(72, H * 0.27);
+      const boxW = compact ? 102 : 124, boxH = 34;
+      const pts = [
+        { x: cx - dx, y: cy - dy, lbl: lang === 'en' ? 'Alice · Q1' : 'Alice 见 Q1', red: true },  // TL
+        { x: cx + dx, y: cy - dy, lbl: lang === 'en' ? 'Bob · Q1' : 'Bob 见 Q1', red: true },      // TR
+        { x: cx + dx, y: cy + dy, lbl: lang === 'en' ? 'Alice · Q2' : 'Alice 见 Q2', red: false }, // BR
+        { x: cx - dx, y: cy + dy, lbl: lang === 'en' ? 'Bob · Q2' : 'Bob 见 Q2', red: false }     // BL
+      ];
+
+      // 3 green solid matching edges: TL->BL (left), BL->BR (bottom), BR->TR (right)
+      ctx.strokeStyle = '#1A6B4B'; ctx.lineWidth = 2.6;
+      [[0, 3], [3, 2], [2, 1]].forEach(([i, j]) => {
+        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+      });
+
+      // Top edge: red dashed (≠)
+      const pulse = 0.6 + 0.4 * Math.sin(introAnimT * 4.5);
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = `rgba(158,42,43,${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      ctx.restore();
+
+      // Animated golden tracer around the 3 green "=" edges (TL -> BL -> BR -> TR)
+      const prog = (introAnimT * 0.38) % 1;
+      let tx, ty;
+      if (prog < 0.333) {
+        const u = prog / 0.333;
+        tx = pts[0].x + (pts[3].x - pts[0].x) * u;
+        ty = pts[0].y + (pts[3].y - pts[0].y) * u;
+      } else if (prog < 0.666) {
+        const u = (prog - 0.333) / 0.333;
+        tx = pts[3].x + (pts[2].x - pts[3].x) * u;
+        ty = pts[3].y + (pts[2].y - pts[3].y) * u;
+      } else {
+        const u = (prog - 0.666) / 0.334;
+        tx = pts[2].x + (pts[1].x - pts[2].x) * u;
+        ty = pts[2].y + (pts[1].y - pts[2].y) * u;
+      }
+      ctx.fillStyle = '#C2963C';
+      ctx.beginPath(); ctx.arc(tx, ty, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      // Pure symbol edge badges (≠ on top, = on left/bottom/right)
+      drawTextPill(ctx, cx, pts[0].y, '≠', 'bold 14px sans-serif', '#9E2A2B', '#FAF5EB', '#9E2A2B', 14, 24);
+      drawTextPill(ctx, pts[0].x, cy, '=', 'bold 14px sans-serif', '#113028', '#FAF5EB', '#1A6B4B', 14, 24);
+      drawTextPill(ctx, cx, pts[2].y, '=', 'bold 14px sans-serif', '#113028', '#FAF5EB', '#1A6B4B', 14, 24);
+      drawTextPill(ctx, pts[1].x, cy, '=', 'bold 14px sans-serif', '#113028', '#FAF5EB', '#1A6B4B', 14, 24);
+
+      // 4 corner node boxes
+      pts.forEach(p => {
+        ctx.fillStyle = p.red ? '#F9E6E6' : '#EDF6F1';
+        ctx.strokeStyle = p.red ? '#9E2A2B' : '#113028';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1E2421';
+        ctx.font = `bold ${compact ? 10.5 : 12}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(p.lbl, p.x, p.y + 4);
+      });
+
+      // Center caption
+      ctx.fillStyle = '#5C6660'; ctx.font = `bold ${compact ? 10.5 : 11.5}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(lang === 'en' ? '3 of 4 edges satisfied = 75% ceiling' : '最多满足 3/4 条边 = 75% 上限', cx, cy + 4);
+    } else {
+      // Scene 4: Attachment 2 — Central Chandelier + 4 Tilted Tarot Filters
+      const midX = W / 2;
+      const divY = H * 0.47;
+
+      // Top half: Chandelier + Divider Curtain + Two Beams + Pass/Deflect Arrows
+      drawChandelier(ctx, midX, 12, Math.min(1, H / 290));
+      ctx.fillStyle = '#113028';
+      ctx.font = `bold ${compact ? 10 : 11.5}px Georgia, serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(lang === 'en' ? 'Central Chandelier' : '中央水晶灯', midX + 30, 32);
+
+      // Vertical divider curtain below chandelier
+      drawDividerCurtain(ctx, midX, 58, divY - 6, 5);
+      drawTextPill(
+        ctx, midX, (58 + divY - 6) / 2,
+        lang === 'en' ? 'Divider Curtain' : '隔绝幕布',
+        `bold ${compact ? 9 : 10}px sans-serif`,
+        '#9E2A2B', '#FAF5EB', null, 10, 16
+      );
+
+      const xL = compact ? W * 0.31 : W * 0.30;
+      const xR = compact ? W * 0.69 : W * 0.70;
+      const cardY = H * 0.25;
+      const beamStartY = 40;
+
+      // Incoming beams from chandelier to card centers
+      ctx.strokeStyle = '#D2A346'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(midX - 10, beamStartY); ctx.lineTo(xL, cardY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(midX + 10, beamStartY); ctx.lineTo(xR, cardY); ctx.stroke();
+
+      // Symmetric traveling light pulses
+      const pulse = (introAnimT * 0.65) % 1;
+      [
+        [midX - 10, beamStartY, xL, cardY],
+        [midX + 10, beamStartY, xR, cardY]
+      ].forEach(([sx, sy, ex, ey]) => {
+        const px = sx + (ex - sx) * pulse, py = sy + (ey - sy) * pulse;
+        ctx.fillStyle = '#FFF7D6'; ctx.strokeStyle = '#C2963C'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      const topCW = compact ? 22 : 26, topCH = compact ? 38 : 44;
+      drawMiniTarotCard(ctx, xL, cardY, topCW, topCH, 0, 'green', null);
+      drawMiniTarotCard(ctx, xR, cardY, topCW, topCH, 22.5, 'green', null);
+
+      const arrLen = compact ? 36 : 56;
+      const startOff = 15;
+      const passLbl = lang === 'en' ? 'Pass → ☀ Sun' : '穿牌 → ☀ 日';
+      const deflLbl = lang === 'en' ? 'Deflect → ☾ Moon' : '偏折 → ☾ 月';
+
+      // Left rays: colinear pass-through (Red) vs upward-deflected (Green)
+      const ldx = xL - (midX - 10), ldy = cardY - beamStartY;
+      const llen = Math.hypot(ldx, ldy);
+      const lux = ldx / llen, luy = ldy / llen;
+      const lPassX = xL + lux * (startOff + arrLen), lPassY = cardY + luy * (startOff + arrLen);
+      drawArrow(ctx, xL + lux * startOff, cardY + luy * startOff, lPassX, lPassY, '#9E2A2B', 2.2, 6);
+
+      const lDefAng = Math.atan2(luy, lux) + 0.62;
+      const ldux = Math.cos(lDefAng), lduy = Math.sin(lDefAng);
+      const lDefX = xL + ldux * (startOff + arrLen), lDefY = cardY + lduy * (startOff + arrLen);
+      drawArrow(ctx, xL + ldux * startOff, cardY + lduy * startOff, lDefX, lDefY, '#1A6B4B', 2.2, 6);
+
+      ctx.textAlign = 'right';
+      ctx.font = `bold ${compact ? 9 : 10.5}px sans-serif`;
+      ctx.fillStyle = '#9E2A2B';
+      ctx.fillText(passLbl, Math.max(82, lPassX - 6), lPassY + 4);
+      ctx.fillStyle = '#1A6B4B';
+      ctx.fillText(deflLbl, Math.max(92, lDefX - 6), lDefY + 2);
+
+      // Right rays: colinear pass-through (Red) vs upward-deflected (Green)
+      const rdx = xR - (midX + 10), rdy = cardY - beamStartY;
+      const rlen = Math.hypot(rdx, rdy);
+      const rux = rdx / rlen, ruy = rdy / rlen;
+      const rPassX = xR + rux * (startOff + arrLen), rPassY = cardY + ruy * (startOff + arrLen);
+      drawArrow(ctx, xR + rux * startOff, cardY + ruy * startOff, rPassX, rPassY, '#9E2A2B', 2.2, 6);
+
+      const rDefAng = Math.atan2(ruy, rux) - 0.62;
+      const rdux = Math.cos(rDefAng), rduy = Math.sin(rDefAng);
+      const rDefX = xR + rdux * (startOff + arrLen), rDefY = cardY + rduy * (startOff + arrLen);
+      drawArrow(ctx, xR + rdux * startOff, cardY + rduy * startOff, rDefX, rDefY, '#1A6B4B', 2.2, 6);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9E2A2B';
+      ctx.fillText(passLbl, Math.min(W - 82, rPassX + 6), rPassY + 4);
+      ctx.fillStyle = '#1A6B4B';
+      ctx.fillText(deflLbl, Math.min(W - 92, rDefX + 6), rDefY + 2);
+
+      // Horizontal brass divider
+      ctx.strokeStyle = 'rgba(194,150,60,0.65)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(22, divY); ctx.lineTo(W - 22, divY); ctx.stroke();
+
+      // Bottom half: 4 Tarot cards + 3 emerald braces + 1 crimson dashed arc
+      const xs = [W * 0.19, W * 0.395, W * 0.605, W * 0.81];
+      const botCH = Math.min(48, Math.max(36, (H - divY) * 0.34));
+      const botCW = botCH * 0.62;
+      const botCY = divY + (H - divY) * 0.52;
+      const specCards = [
+        { title: 'Bob · Q1', deg: -22.5, degLbl: '-22.5°', theme: 'red' },
+        { title: 'Alice · Q2', deg: 0, degLbl: '0°', theme: 'green' },
+        { title: 'Bob · Q2', deg: 22.5, degLbl: '+22.5°', theme: 'green' },
+        { title: 'Alice · Q1', deg: 45, degLbl: '+45°', theme: 'red' }
+      ];
+
+      // Top crimson dashed arc from Bob·Q1 to Alice·Q1
+      const arcStartY = botCY - botCH / 2 - 19;
+      const arcApexY = divY + 12;
+      ctx.save();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9E2A2B'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xs[0], arcStartY);
+      ctx.quadraticCurveTo(midX, arcApexY - 4, xs[3], arcStartY);
+      ctx.stroke();
+      ctx.restore();
+      const arcTxt = lang === 'en' ? '67.5° Opposite 85.4%' : '67.5° 反向 85.4%';
+      drawTextPill(ctx, midX, divY + 13, arcTxt, `bold ${compact ? 9.5 : 10.5}px sans-serif`, '#9E2A2B', '#FAF5EB', null, 14, 16);
+
+      specCards.forEach((cd, i) => {
+        ctx.fillStyle = '#1E2421'; ctx.font = `bold ${compact ? 9.5 : 10.5}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(cd.title, xs[i], botCY - botCH / 2 - 8);
+        drawMiniTarotCard(ctx, xs[i], botCY, botCW, botCH, cd.deg, cd.theme, null);
+        ctx.fillStyle = '#5C6660'; ctx.font = `bold ${compact ? 9 : 10}px sans-serif`;
+        ctx.fillText(cd.degLbl, xs[i], botCY + botCH / 2 + 12);
+      });
+
+      // Three emerald curly braces underneath adjacent cards
+      const braceY = botCY + botCH / 2 + 17;
+      for (let i = 0; i < 3; i++) {
+        drawBrace(ctx, xs[i] + 6, xs[i + 1] - 6, braceY, 6, '#1A6B4B', 1.7);
+        ctx.fillStyle = '#113028';
+        ctx.font = `bold ${compact ? 9 : 10.5}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Match 85.4%' : '同向 85.4%', (xs[i] + xs[i + 1]) / 2, braceY + 20);
+      }
+    }
+  }
+
+  function introLoop() {
+    introAnimT += 0.025;
+    drawIntroFrame();
+    introRaf = requestAnimationFrame(introLoop);
+  }
+  function openIntro() {
+    introSlide = 0; introAnimT = 0;
+    document.getElementById('introOverlay').classList.remove('hidden');
+    renderIntroText();
+    drawIntroFrame();
+  }
+  function closeIntro() {
+    document.getElementById('introOverlay').classList.add('hidden');
+    chime(659, 0.14);
+    redrawActiveCanvases();
+  }
+
+  document.getElementById('introSkipBtn').addEventListener('click', closeIntro);
+  document.getElementById('introPrevBtn').addEventListener('click', () => {
+    if (introSlide > 0) { introSlide--; introAnimT = 0; renderIntroText(); chime(440, 0.08); }
+  });
+  document.getElementById('introNextBtn').addEventListener('click', () => {
+    if (introSlide < 3) { introSlide++; introAnimT = 0; renderIntroText(); chime(523, 0.09); }
+    else closeIntro();
+  });
+  document.querySelectorAll('.intro-dot').forEach(d => d.addEventListener('click', () => {
+    introSlide = Number(d.dataset.slide); introAnimT = 0; renderIntroText(); chime(490, 0.08);
+  }));
+  document.getElementById('replayIntroBtn').addEventListener('click', () => { openIntro(); chime(523, 0.1); });
+
+  const glossaryModal = document.getElementById('glossaryModal');
+  document.getElementById('glossaryBtn').addEventListener('click', () => { glossaryModal.classList.add('open'); chime(587, 0.08); });
+  document.getElementById('closeGlossaryBtn').addEventListener('click', () => glossaryModal.classList.remove('open'));
+  glossaryModal.addEventListener('click', e => { if (e.target === glossaryModal) glossaryModal.classList.remove('open'); });
+
+  document.addEventListener('keydown', e => {
+    if (glossaryModal.classList.contains('open') && e.key === 'Escape') { glossaryModal.classList.remove('open'); return; }
+    if (document.getElementById('introOverlay').classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeIntro();
+    else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+      if (introSlide < 3) { introSlide++; introAnimT = 0; renderIntroText(); chime(523, 0.09); }
+      else closeIntro();
+    } else if (e.key === 'ArrowLeft' && introSlide > 0) {
+      introSlide--; introAnimT = 0; renderIntroText(); chime(440, 0.08);
+    }
+  });
+
+  // ==================== NAVIGATION ====================
+  let currentTab = 'actI';
+
+  function renderRuleBar() {
+    const el = document.getElementById('ruleText');
+    if (el) el.innerHTML = currentTab === 'actI' ? t('ruleText') : t('ruleTextLight');
+  }
+
+  function redrawActiveCanvases() {
+    drawLoopCanvas();
+    drawLine('act1Chart', h1, '#9E2A2B', 220);
+    drawStage();
+    drawLine('act2Chart', h2, '#113028', 195);
+    drawCurveMini();
+    drawDestinyDial();
+  }
+
+  function switchTab(id) {
+    currentTab = id;
+    document.querySelectorAll('.act-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === id));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+    renderRuleBar();
+    chime(523, 0.09);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(redrawActiveCanvases);
+  }
+  document.querySelectorAll('.act-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // ==================== CHSH PHYSICS ====================
+  function isWin(qA, qB, a, b) { return (qA === 1 && qB === 1) ? (a !== b) : (a === b); }
+  function sampleBell(tA, tB, eve) {
+    if (eve) {
+      const h = Math.random() < 0.5 ? 0 : 1;
+      const pA = Math.pow(Math.cos((tA * Math.PI) / 180), 2);
+      const pB = Math.pow(Math.cos((tB * Math.PI) / 180), 2);
+      const a = h === 0 ? (Math.random() < pA ? 0 : 1) : (Math.random() < pA ? 1 : 0);
+      const b = h === 0 ? (Math.random() < pB ? 0 : 1) : (Math.random() < pB ? 1 : 0);
+      return [a, b];
+    }
+    const a = Math.random() < 0.5 ? 0 : 1;
+    const pSame = Math.pow(Math.cos(((tA - tB) * Math.PI) / 180), 2);
+    return [a, Math.random() < pSame ? a : 1 - a];
+  }
+
+  function drawLine(id, hist, color, logicalH) {
+    const c = document.getElementById(id);
+    const fit = fitCanvas(c, logicalH);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    const pad = { l: 40, r: 14, t: 18, b: 20 };
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.strokeStyle = '#E8DFCC'; ctx.lineWidth = 1;
+    [25, 50, 75, 85.36, 100].forEach(v => {
+      const y = pad.t + (1 - v / 100) * (H - pad.t - pad.b);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    });
+
+    const y85 = pad.t + (1 - 0.8536) * (H - pad.t - pad.b);
+    ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = '#113028'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, y85); ctx.lineTo(W - pad.r, y85); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#113028'; ctx.font = 'bold 11px serif'; ctx.textAlign = 'right';
+    ctx.fillText(t('qLimit'), W - pad.r - 4, y85 - 5);
+
+    const y75 = pad.t + 0.25 * (H - pad.t - pad.b);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9E2A2B'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, y75); ctx.lineTo(W - pad.r, y75); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#9E2A2B'; ctx.textAlign = 'right';
+    ctx.fillText(t('cLimit'), W - pad.r - 4, y75 + 13);
+
+    ctx.fillStyle = '#5C6660'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+    [0, 25, 50, 75, 100].forEach(v => ctx.fillText(v + '%', 4, pad.t + (1 - v / 100) * (H - pad.t - pad.b) + 4));
+
+    if (!hist.length) {
+      ctx.fillStyle = '#8C8372'; ctx.font = '12.5px serif';
+      ctx.fillText(t('chartPrompt'), pad.l + 14, H / 2 + 8);
+      return;
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+    hist.forEach((v, i) => {
+      const x = pad.l + (hist.length === 1 ? 0.5 : i / (hist.length - 1)) * (W - pad.l - pad.r);
+      const y = pad.t + (1 - v / 100) * (H - pad.t - pad.b);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  // ==================== ACT I ====================
+  const sc = { a1: 0, a2: 0, b1: 0, b2: 0 };
+  let n1 = 0, w1 = 0, h1 = [], last1 = null;
+
+  function drawLoopCanvas() {
+    const c = document.getElementById('loopCanvas');
+    const fit = fitCanvas(c, 175);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FAF5EB';
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W / 2, cy = H / 2;
+    const dx = Math.min(132, W * 0.28), dy = 48;
+    // Strictly match Attachment 1: TL=Alice Q1, TR=Bob Q1, BR=Alice Q2, BL=Bob Q2
+    const nodes = [
+      { x: cx - dx, y: cy - dy, title: lang === 'en' ? 'A · Q1' : 'Alice · Q1', val: sc.a1 },
+      { x: cx + dx, y: cy - dy, title: lang === 'en' ? 'B · Q1' : 'Bob · Q1', val: sc.b1 },
+      { x: cx + dx, y: cy + dy, title: lang === 'en' ? 'A · Q2' : 'Alice · Q2', val: sc.a2 },
+      { x: cx - dx, y: cy + dy, title: lang === 'en' ? 'B · Q2' : 'Bob · Q2', val: sc.b2 }
+    ];
+    const edges = [
+      { i: 0, j: 1, ok: isWin(1, 1, sc.a1, sc.b1), tag: '(Q1,Q1) ≠' },
+      { i: 1, j: 2, ok: isWin(2, 1, sc.a2, sc.b1), tag: '=' },
+      { i: 2, j: 3, ok: isWin(2, 2, sc.a2, sc.b2), tag: '(Q2,Q2) =' },
+      { i: 3, j: 0, ok: isWin(1, 2, sc.a1, sc.b2), tag: '=' }
+    ];
+    let okCount = 0;
+    edges.forEach((e, idx) => {
+      if (e.ok) okCount++;
+      const p1 = nodes[e.i], p2 = nodes[e.j];
+      ctx.save();
+      ctx.strokeStyle = e.ok ? '#1A6B4B' : '#B82A2B';
+      ctx.lineWidth = e.ok ? 2.6 : 3;
+      if (!e.ok) ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.restore();
+
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      ctx.fillStyle = e.ok ? '#113028' : '#9E2A2B';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.textAlign = 'center';
+      if (idx === 0) ctx.fillText((e.ok ? '✓ ' : '✗ ') + e.tag, mx, my - 9);
+      else if (idx === 2) ctx.fillText((e.ok ? '✓ ' : '✗ ') + e.tag, mx, my + 16);
+      else if (idx === 1) { ctx.textAlign = 'left'; ctx.fillText((e.ok ? '✓ ' : '✗ ') + e.tag, mx + 8, my + 4); }
+      else { ctx.textAlign = 'right'; ctx.fillText((e.ok ? '✓ ' : '✗ ') + e.tag, mx - 8, my + 4); }
+    });
+
+    nodes.forEach(nd => {
+      const bw = Math.min(96, W * 0.25);
+      ctx.fillStyle = nd.val === 0 ? '#FBF2DD' : '#FCEBEB';
+      ctx.strokeStyle = nd.val === 0 ? '#C2963C' : '#9E2A2B';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(nd.x - bw / 2, nd.y - 13, bw, 26, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1E2421'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(nd.title + ' · ' + (nd.val === 0 ? '☀' : '☾'), nd.x, nd.y + 4);
+    });
+
+    // Centered summary pill
+    const pct = Math.round((okCount / 4) * 100);
+    const pillTxt = lang === 'en' ? `${okCount}/4 edges · ${pct}%` : `满足 ${okCount}/4 条边 · ${pct}%`;
+    drawTextPill(
+      ctx, cx, cy, pillTxt, 'bold 10.5px sans-serif',
+      okCount >= 3 ? '#113028' : '#9E2A2B',
+      '#FFFDF7',
+      okCount >= 3 ? '#1A6B4B' : '#9E2A2B',
+      20, 22
+    );
+  }
+
+  function renderScript() {
+    ['a1', 'a2', 'b1', 'b2'].forEach(k => {
+      document.getElementById('s' + k + '_0').className = 'mask-card-btn' + (sc[k] === 0 ? ' sun' : '');
+      document.getElementById('s' + k + '_1').className = 'mask-card-btn' + (sc[k] === 1 ? ' moon' : '');
+    });
+    drawLoopCanvas();
+  }
+
+  function renderAct1Ticker() {
+    const el = document.getElementById('a1Ticker');
+    if (!last1) { el.className = 'live-ticker'; el.textContent = t('a1TickerInit'); return; }
+    el.className = 'live-ticker ' + (last1.ok ? 'win' : 'lose');
+    const mA = last1.a === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    const mB = last1.b === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    el.innerHTML = lang === 'en'
+      ? `<code>(Q${last1.qA}, Q${last1.qB})</code> · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${last1.ok ? '#113028' : '#9E2A2B'}">${last1.ok ? '✓ Ovation' : '✗ Clash'}</strong>`
+      : `<code>(Q${last1.qA}, Q${last1.qB})</code> · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${last1.ok ? '#113028' : '#9E2A2B'}">${last1.ok ? '✓ 喝彩' : '✗ 穿帮'}</strong>`;
+  }
+
+  function resetAct1() {
+    n1 = 0; w1 = 0; h1 = []; last1 = null;
+    document.getElementById('t1N').textContent = '0';
+    document.getElementById('t1W').textContent = '0';
+    document.getElementById('t1R').textContent = '0.0%';
+    renderScript(); renderAct1Ticker(); drawLine('act1Chart', h1, '#9E2A2B', 220);
+  }
+
+  document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+    sc[b.dataset.s] = Number(b.dataset.v);
+    chime(440, 0.08);
+    resetAct1();
+  }));
+
+  function runAct1(n) {
+    for (let i = 0; i < n; i++) {
+      const qA = Math.random() < 0.5 ? 1 : 2, qB = Math.random() < 0.5 ? 1 : 2;
+      const a = qA === 1 ? sc.a1 : sc.a2, b = qB === 1 ? sc.b1 : sc.b2;
+      const ok = isWin(qA, qB, a, b);
+      n1++; if (ok) w1++;
+      if (i === n - 1) { last1 = { qA, qB, a, b, ok }; }
+      if (n1 <= 40 || i === n - 1 || i % Math.max(1, Math.floor(n / 30)) === 0) {
+        h1.push((w1 / n1) * 100); if (h1.length > 100) h1.shift();
+      }
+    }
+    document.getElementById('t1N').textContent = n1;
+    document.getElementById('t1W').textContent = w1;
+    document.getElementById('t1R').textContent = ((w1 / n1) * 100).toFixed(1) + '%';
+    renderScript(); renderAct1Ticker(); drawLine('act1Chart', h1, '#9E2A2B', 220);
+    chime(last1 && last1.ok ? 520 : 320, 0.1);
+  }
+  document.getElementById('play1').addEventListener('click', () => runAct1(1));
+  document.getElementById('play200').addEventListener('click', () => runAct1(200));
+  document.getElementById('playReset').addEventListener('click', resetAct1);
+
+  // ==================== ACT II ====================
+  let n2 = 0, w2 = 0, h2 = [], last2 = { active: false, a: 0, b: 0, qA: 1, qB: 1, ok: true, dTheta: 67.5 };
+  let qCells = { '11': { n: 0, w: 0 }, '12': { n: 0, w: 0 }, '21': { n: 0, w: 0 }, '22': { n: 0, w: 0 } };
+
+  function getTA() {
+    return {
+      a2: parseFloat(document.getElementById('taA2').value),
+      a1: parseFloat(document.getElementById('taA1').value),
+      b2: parseFloat(document.getElementById('taB2').value),
+      b1: parseFloat(document.getElementById('taB1').value)
+    };
+  }
+
+  function drawCurveMini() {
+    const c = document.getElementById('curveMini');
+    const fit = fitCanvas(c, 195);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FAF5EB';
+    ctx.fillRect(0, 0, W, H);
+
+    const a = getTA();
+    const compact = W < 380;
+    const xs = [W * 0.16, W * 0.385, W * 0.615, W * 0.84];
+    const cardH = 52, cardW = Math.min(34, W * 0.085);
+    const cy = 104;
+
+    const cards = [
+      { title: 'Bob·Q1', deg: a.b1, theme: 'red' },
+      { title: 'Alice·Q2', deg: a.a2, theme: 'green' },
+      { title: 'Bob·Q2', deg: a.b2, theme: 'green' },
+      { title: 'Alice·Q1', deg: a.a1, theme: 'red' }
+    ];
+
+    // Top crimson dashed arc (Bob Q1 <-> Alice Q1, opposing masks win)
+    const dOpp = Math.abs(a.a1 - a.b1);
+    const pOpp = 1 - Math.pow(Math.cos((dOpp * Math.PI) / 180), 2);
+    const arcY = cy - cardH / 2 - 20;
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#9E2A2B';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(xs[0], arcY);
+    ctx.quadraticCurveTo(W / 2, 10, xs[3], arcY);
+    ctx.stroke();
+    ctx.restore();
+    const oppTxt = lang === 'en'
+      ? `${dOpp.toFixed(1)}° Opp ${(pOpp * 100).toFixed(1)}%`
+      : `${dOpp.toFixed(1)}° 反向 ${(pOpp * 100).toFixed(1)}%`;
+    drawTextPill(
+      ctx, W / 2, 20, oppTxt, `bold ${compact ? 9.5 : 10.5}px sans-serif`,
+      pOpp >= 0.75 ? '#9E2A2B' : '#7F1D1D', '#FAF5EB', null, 14, 16
+    );
+
+    // 4 live-rotated Tarot cards
+    cards.forEach((cd, i) => {
+      ctx.fillStyle = '#1E2421';
+      ctx.font = `bold ${compact ? 9.5 : 10.5}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(cd.title, xs[i], cy - cardH / 2 - 9);
+      drawMiniTarotCard(ctx, xs[i], cy, cardW, cardH, cd.deg, cd.theme, null);
+      ctx.fillStyle = '#5C6660';
+      ctx.font = `bold ${compact ? 9 : 10}px sans-serif`;
+      ctx.fillText(cd.deg + '°', xs[i], cy + cardH / 2 + 12);
+    });
+
+    // 3 bottom curly braces (adjacent pairs, matching masks win)
+    const adjPairs = [
+      [a.b1, a.a2],
+      [a.a2, a.b2],
+      [a.b2, a.a1]
+    ];
+    const braceY = cy + cardH / 2 + 17;
+    adjPairs.forEach(([t1, t2], i) => {
+      const d = Math.abs(t1 - t2);
+      const pMatch = Math.pow(Math.cos((d * Math.PI) / 180), 2);
+      const good = pMatch >= 0.75;
+      const col = good ? '#1A6B4B' : '#9E2A2B';
+      drawBrace(ctx, xs[i] + 5, xs[i + 1] - 5, braceY, 6, col, 1.7);
+      ctx.fillStyle = good ? '#113028' : '#9E2A2B';
+      ctx.font = `bold ${compact ? 8.8 : 10}px sans-serif`;
+      ctx.textAlign = 'center';
+      const lbl = lang === 'en'
+        ? `${d.toFixed(1)}° → ${(pMatch * 100).toFixed(1)}%`
+        : `同向 ${(pMatch * 100).toFixed(1)}%`;
+      ctx.fillText(lbl, (xs[i] + xs[i + 1]) / 2, braceY + 21);
+    });
+  }
+
+  function resetAct2() {
+    n2 = 0; w2 = 0; h2 = []; last2.active = false;
+    qCells = { '11': { n: 0, w: 0 }, '12': { n: 0, w: 0 }, '21': { n: 0, w: 0 }, '22': { n: 0, w: 0 } };
+    document.getElementById('t2N').textContent = '0';
+    document.getElementById('t2R').textContent = '0.0%';
+    renderAct2Quad(); renderAct2Ticker(); drawStage(); drawLine('act2Chart', h2, '#113028', 195); drawCurveMini();
+  }
+
+  function updateTA(shouldReset = false) {
+    const a = getTA();
+    document.getElementById('taA2v').textContent = a.a2 + '°';
+    document.getElementById('taA1v').textContent = a.a1 + '°';
+    document.getElementById('taB2v').textContent = a.b2 + '°';
+    document.getElementById('taB1v').textContent = a.b1 + '°';
+    const pairs = [[1, 1, a.a1, a.b1], [1, 2, a.a1, a.b2], [2, 1, a.a2, a.b1], [2, 2, a.a2, a.b2]];
+    let s = 0;
+    pairs.forEach(([qA, qB, tA, tB]) => {
+      const d = Math.abs(tA - tB);
+      const pSame = Math.pow(Math.cos((d * Math.PI) / 180), 2);
+      s += (qA === 1 && qB === 1) ? (1 - pSame) : pSame;
+    });
+    document.getElementById('t2T').textContent = ((s / 4) * 100).toFixed(1) + '%';
+    if (shouldReset) resetAct2();
+    else { drawStage(); drawCurveMini(); }
+  }
+
+  function renderAct2Quad(flashKey = null) {
+    ['11', '12', '21', '22'].forEach(k => {
+      const c = qCells[k];
+      document.getElementById('qr' + k).textContent = c.n ? ((c.w / c.n) * 100).toFixed(0) + '%' : '—';
+      document.getElementById('qn' + k).textContent = lang === 'en' ? `${c.n} rds` : `${c.n} 场`;
+      const el = document.getElementById('qc' + k);
+      el.classList.remove('hit');
+      if (flashKey === k) { void el.offsetWidth; el.classList.add('hit'); }
+    });
+  }
+
+  function renderAct2Ticker() {
+    const el = document.getElementById('a2Ticker');
+    if (!last2.active) { el.className = 'live-ticker'; el.textContent = t('a2TickerInit'); return; }
+    el.className = 'live-ticker ' + (last2.ok ? 'win' : 'lose');
+    const mA = last2.a === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    const mB = last2.b === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    el.innerHTML = lang === 'en'
+      ? `<code>(Q${last2.qA}, Q${last2.qB})</code> · Δθ=${last2.dTheta.toFixed(1)}° · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${last2.ok ? '#113028' : '#9E2A2B'}">${last2.ok ? '✦ Ovation' : '✗ Clash'}</strong>`
+      : `<code>(Q${last2.qA}, Q${last2.qB})</code> · 夹角 ${last2.dTheta.toFixed(1)}° · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${last2.ok ? '#113028' : '#9E2A2B'}">${last2.ok ? '✦ 喝彩' : '✗ 穿帮'}</strong>`;
+  }
+
+  function drawStage() {
+    const c = document.getElementById('theaterStage');
+    const fit = fitCanvas(c, 225);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FAF5EB';
+    ctx.fillRect(0, 0, W, H);
+
+    const midX = W / 2, x1 = W * 0.30, x2 = W * 0.70, cy = H * 0.54;
+    const compact = W < 400;
+
+    // Top row: left label, centered chandelier label + chandelier, right label (zero overlap)
+    ctx.fillStyle = '#113028'; ctx.font = `bold ${compact ? 9.5 : 10.5}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(t('sourceLbl'), midX, 15);
+    drawChandelier(ctx, midX, 20, 0.88);
+
+    drawDividerCurtain(ctx, midX, 66, H - 30, 5);
+    drawTextPill(
+      ctx, midX, H - 18,
+      lang === 'en' ? 'Divider Curtain' : '隔绝幕布',
+      'bold 9.5px sans-serif', '#9E2A2B', '#FAF5EB', null, 14, 16
+    );
+
+    // Light beams from chandelier outward to Alice & Bob filter centers
+    const beamStartY = 46;
+    ctx.strokeStyle = '#D2A346'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(midX - 8, beamStartY); ctx.lineTo(x1, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(midX + 8, beamStartY); ctx.lineTo(x2, cy); ctx.stroke();
+
+    const ang = getTA();
+    const degA = last2.active ? (last2.qA === 1 ? ang.a1 : ang.a2) : ang.a1;
+    const degB = last2.active ? (last2.qB === 1 ? ang.b1 : ang.b2) : ang.b1;
+    const lblA = last2.active ? 'Alice · Q' + last2.qA : t('stageL');
+    const lblB = last2.active ? 'Bob · Q' + last2.qB : t('stageR');
+
+    drawMiniTarotCard(ctx, x1, cy, 40, 64, degA, (last2.active && last2.qA === 1) ? 'red' : 'green', last2.active ? last2.a : null);
+    drawMiniTarotCard(ctx, x2, cy, 40, 64, degB, (last2.active && last2.qB === 1) ? 'red' : 'green', last2.active ? last2.b : null);
+
+    ctx.fillStyle = '#113028'; ctx.font = `bold ${compact ? 9.5 : 11}px serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`${lblA} (${degA}°)`, 12, 18);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${lblB} (${degB}°)`, W - 12, 18);
+
+    // Outgoing colinear pass-through (Red) vs upward-deflected (Green)
+    const outLen = compact ? 36 : 56;
+    const off = 22;
+    if (last2.active) {
+      // Alice (left)
+      const ldx = x1 - (midX - 8), ldy = cy - beamStartY, llen = Math.hypot(ldx, ldy);
+      const lux = ldx / llen, luy = ldy / llen;
+      if (last2.a === 0) {
+        const ex = x1 + lux * (off + outLen), ey = cy + luy * (off + outLen);
+        drawArrow(ctx, x1 + lux * off, cy + luy * off, ex, ey, '#9E2A2B', 2.5, 7);
+        ctx.fillStyle = '#9E2A2B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Pass → ☀' : '穿牌 → ☀ 日', Math.max(36, ex + 8), Math.min(H - 12, ey + 15));
+      } else {
+        const angL = Math.atan2(luy, lux) + 0.62;
+        const dux = Math.cos(angL), duy = Math.sin(angL);
+        const ex = x1 + dux * (off + outLen), ey = cy + duy * (off + outLen);
+        drawArrow(ctx, x1 + dux * off, cy + duy * off, ex, ey, '#1A6B4B', 2.5, 7);
+        ctx.fillStyle = '#1A6B4B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Deflect → ☾' : '偏折 → ☾ 月', Math.max(42, ex + 8), Math.max(36, ey - 8));
+      }
+      // Bob (right)
+      const rdx = x2 - (midX + 8), rdy = cy - beamStartY, rlen = Math.hypot(rdx, rdy);
+      const rux = rdx / rlen, ruy = rdy / rlen;
+      if (last2.b === 0) {
+        const ex = x2 + rux * (off + outLen), ey = cy + ruy * (off + outLen);
+        drawArrow(ctx, x2 + rux * off, cy + ruy * off, ex, ey, '#9E2A2B', 2.5, 7);
+        ctx.fillStyle = '#9E2A2B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Pass → ☀' : '穿牌 → ☀ 日', Math.min(W - 36, ex - 8), Math.min(H - 12, ey + 15));
+      } else {
+        const angR = Math.atan2(ruy, rux) - 0.62;
+        const dux = Math.cos(angR), duy = Math.sin(angR);
+        const ex = x2 + dux * (off + outLen), ey = cy + duy * (off + outLen);
+        drawArrow(ctx, x2 + dux * off, cy + duy * off, ex, ey, '#1A6B4B', 2.5, 7);
+        ctx.fillStyle = '#1A6B4B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Deflect → ☾' : '偏折 → ☾ 月', Math.min(W - 42, ex - 8), Math.max(36, ey - 8));
+      }
+    }
+  }
+
+  ['taA2', 'taA1', 'taB2', 'taB1'].forEach(id => document.getElementById(id).addEventListener('input', () => updateTA(true)));
+  function runAct2(n) {
+    const ang = getTA();
+    let flashKey = null;
+    for (let i = 0; i < n; i++) {
+      const qA = Math.random() < 0.5 ? 1 : 2, qB = Math.random() < 0.5 ? 1 : 2;
+      const tA = qA === 1 ? ang.a1 : ang.a2, tB = qB === 1 ? ang.b1 : ang.b2;
+      const [a, b] = sampleBell(tA, tB, false);
+      const ok = isWin(qA, qB, a, b);
+      const k = `${qA}${qB}`;
+      n2++; if (ok) w2++;
+      qCells[k].n++; if (ok) qCells[k].w++;
+      if (i === n - 1) { last2 = { active: true, a, b, qA, qB, ok, dTheta: Math.abs(tA - tB) }; flashKey = k; }
+      if (n2 <= 40 || i === n - 1 || i % Math.max(1, Math.floor(n / 35)) === 0) {
+        h2.push((w2 / n2) * 100); if (h2.length > 100) h2.shift();
+      }
+    }
+    document.getElementById('t2N').textContent = n2;
+    document.getElementById('t2R').textContent = ((w2 / n2) * 100).toFixed(1) + '%';
+    renderAct2Quad(n === 1 ? flashKey : null); renderAct2Ticker(); drawStage(); drawLine('act2Chart', h2, '#113028', 195); drawCurveMini();
+    chime(659, 0.12);
+  }
+  document.getElementById('qPlay1').addEventListener('click', () => runAct2(1));
+  document.getElementById('qPlay400').addEventListener('click', () => runAct2(400));
+  document.getElementById('qBest').addEventListener('click', () => {
+    document.getElementById('taA2').value = 0; document.getElementById('taA1').value = 45;
+    document.getElementById('taB2').value = 22.5; document.getElementById('taB1').value = -22.5;
+    updateTA(true); chime(700, 0.1);
+  });
+  document.getElementById('qClr').addEventListener('click', resetAct2);
+
+  // ==================== ACT III ====================
+  const bobStats = { 0: { s: 0, m: 0 }, 45: { s: 0, m: 0 } };
+  function renderAct3Bars() {
+    [0, 45].forEach(deg => {
+      const d = bobStats[deg], tot = d.s + d.m;
+      const ps = tot ? ((d.s / tot) * 100).toFixed(1) : '50.0';
+      const pm = tot ? (100 - parseFloat(ps)).toFixed(1) : '50.0';
+      document.getElementById('sunBar' + deg).style.width = ps + '%';
+      document.getElementById('sunBar' + deg).textContent = '☀ ' + ps + '%';
+      document.getElementById('moonBar' + deg).style.width = pm + '%';
+      document.getElementById('moonBar' + deg).textContent = '☾ ' + pm + '%';
+      document.getElementById('mCnt' + deg).textContent = lang === 'en' ? `${tot} rds` : `${tot} 场`;
+    });
+  }
+  function sampleCurtain(deg) {
+    for (let i = 0; i < 200; i++) {
+      const [, b] = sampleBell(deg, 22.5, false);
+      if (b === 0) bobStats[deg].s++; else bobStats[deg].m++;
+    }
+    renderAct3Bars(); chime(520, 0.08);
+  }
+  document.getElementById('curtA0').addEventListener('click', () => sampleCurtain(0));
+  document.getElementById('curtA45').addEventListener('click', () => sampleCurtain(45));
+  document.getElementById('curtBoth').addEventListener('click', () => { sampleCurtain(0); sampleCurtain(45); });
+  document.getElementById('curtReset').addEventListener('click', () => { bobStats[0] = { s: 0, m: 0 }; bobStats[45] = { s: 0, m: 0 }; renderAct3Bars(); });
+
+  let cueSec = null, cueN = 0, cueOk = 0, lastCueCounts = null, lastVerdict = null;
+  function renderCueUI() {
+    const stageEl = document.getElementById('cueStage');
+    if (lastCueCounts) {
+      stageEl.innerHTML = lang === 'en'
+        ? `Bob’s 50 local masks: <strong>☀ Sun ${lastCueCounts.s}</strong> · <strong>☾ Moon ${lastCueCounts.m}</strong>. Which cue did Alice set?`
+        : `Bob 单侧 50 场结果：<strong>☀ 日 ${lastCueCounts.s} 次</strong> · <strong>☾ 月 ${lastCueCounts.m} 次</strong>。猜 Alice 摆了哪张牌？`;
+    } else {
+      stageEl.textContent = t('cueInit');
+    }
+    const vEl = document.getElementById('cueVerdict');
+    if (lastVerdict) {
+      const acc = ((cueOk / cueN) * 100).toFixed(1);
+      vEl.innerHTML = lang === 'en'
+        ? `<strong>${lastVerdict.hit ? 'Correct!' : 'Missed.'}</strong> Alice chose “${lastVerdict.actual === 0 ? 'Keep Playing' : 'Curtain Call'}”. Score: <strong>${cueOk}/${cueN} (${acc}%)</strong> — indistinguishable from flipping a coin.`
+        : `<strong>${lastVerdict.hit ? '猜对了。' : '猜错了。'}</strong> Alice 实际选的是「${lastVerdict.actual === 0 ? '继续演出' : '立刻谢幕'}」。累计命中 <strong>${cueOk}/${cueN} (${acc}%)</strong> — 与抛硬币无异。`;
+    } else {
+      vEl.innerHTML = t('cueVerdictInit');
+    }
+  }
+  function sendCue(bit) {
+    cueSec = bit;
+    let s = 0, m = 0;
+    for (let i = 0; i < 50; i++) { const [, b] = sampleBell(bit === 0 ? 0 : 45, 22.5, false); if (b === 0) s++; else m++; }
+    lastCueCounts = { s, m };
+    renderCueUI(); chime(560, 0.09);
+  }
+  function guessCue(g) {
+    if (cueSec === null) { sendCue(Math.random() < 0.5 ? 0 : 1); return; }
+    cueN++; const hit = (g === cueSec); if (hit) cueOk++;
+    lastVerdict = { hit, actual: cueSec };
+    cueSec = null; lastCueCounts = null;
+    renderCueUI(); chime(hit ? 640 : 280, 0.11);
+  }
+  document.getElementById('cueBlind').addEventListener('click', () => sendCue(Math.random() < 0.5 ? 0 : 1));
+  document.getElementById('gCue0').addEventListener('click', () => guessCue(0));
+  document.getElementById('gCue1').addEventListener('click', () => guessCue(1));
+
+  // ==================== ACT IV: LIVE TABLETOP STAGE ====================
+  let toA = null, toB = null, toN = 0, toW = 0, toRun = [], lastTo = null, toVisual = null;
+
+  function drawDestinyDial() {
+    const c = document.getElementById('destinyDial');
+    const fit = fitCanvas(c, 220);
+    if (!fit) return;
+    const { ctx, W, H } = fit;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FAF5EB';
+    ctx.fillRect(0, 0, W, H);
+
+    const eve = document.getElementById('theaterEve').checked;
+    const midX = W / 2, x1 = W * 0.30, x2 = W * 0.70, cy = H * 0.53;
+    const compact = W < 400;
+    const beamStartY = 45;
+
+    // Top 3-zone header (zero overlap)
+    ctx.fillStyle = '#113028'; ctx.font = `bold ${compact ? 9.5 : 10.5}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(t('sourceLbl'), midX, 15);
+    drawChandelier(ctx, midX, 20, 0.86);
+
+    const lblA = toA === null ? 'Alice · —' : `Alice · ${toA === 45 ? 'Q1' : 'Q2'} (${toA}°)`;
+    const lblB = toB === null ? 'Bob · —' : `Bob · ${toB === -22.5 ? 'Q1' : 'Q2'} (${toB}°)`;
+    ctx.font = `bold ${compact ? 9.5 : 11}px serif`;
+    ctx.fillStyle = toA === null ? '#8C8372' : '#113028';
+    ctx.textAlign = 'left';
+    ctx.fillText(lblA, 12, 18);
+    ctx.fillStyle = toB === null ? '#8C8372' : '#113028';
+    ctx.textAlign = 'right';
+    ctx.fillText(lblB, W - 12, 18);
+
+    // Divider curtain & optional Eve eavesdropping pill
+    drawDividerCurtain(ctx, midX, 64, H - 34, 5);
+    if (eve) {
+      drawTextPill(
+        ctx, midX, H * 0.44,
+        lang === 'en' ? '◉ Eve Peeking' : '◉ Eve 偷看',
+        'bold 9.5px sans-serif', '#FFFDF7', '#9E2A2B', '#C2963C', 14, 18
+      );
+    }
+
+    // Beams from chandelier to Alice & Bob filters
+    const ready = toA !== null && toB !== null;
+    ctx.save();
+    if (!ready) {
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(194,150,60,0.45)';
+      ctx.lineWidth = 1.8;
+    } else {
+      ctx.strokeStyle = eve ? 'rgba(158,42,43,0.7)' : '#D2A346';
+      ctx.lineWidth = 2.6;
+    }
+    ctx.beginPath(); ctx.moveTo(midX - 8, beamStartY); ctx.lineTo(x1, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(midX + 8, beamStartY); ctx.lineTo(x2, cy); ctx.stroke();
+    ctx.restore();
+
+    // Left & Right filter cards (dashed placeholder if unselected)
+    if (toA === null) {
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#C9B996'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(x1 - 19, cy - 30, 38, 60); ctx.restore();
+    } else {
+      drawMiniTarotCard(ctx, x1, cy, 38, 62, toA, toA === 45 ? 'red' : 'green', toVisual ? toVisual.a : null);
+    }
+    if (toB === null) {
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#C9B996'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(x2 - 19, cy - 30, 38, 60); ctx.restore();
+    } else {
+      drawMiniTarotCard(ctx, x2, cy, 38, 62, toB, toB === -22.5 ? 'red' : 'green', toVisual ? toVisual.b : null);
+    }
+
+    // Outgoing red colinear pass-through or green upward-deflected rays once cast
+    const outLen = compact ? 34 : 54;
+    const off = 21;
+    if (toVisual && ready) {
+      const ldx = x1 - (midX - 8), ldy = cy - beamStartY, llen = Math.hypot(ldx, ldy);
+      const lux = ldx / llen, luy = ldy / llen;
+      if (toVisual.a === 0) {
+        const ex = x1 + lux * (off + outLen), ey = cy + luy * (off + outLen);
+        drawArrow(ctx, x1 + lux * off, cy + luy * off, ex, ey, '#9E2A2B', 2.4, 7);
+        ctx.fillStyle = '#9E2A2B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Pass → ☀' : '穿牌 → ☀ 日', Math.max(36, ex + 8), Math.min(H - 36, ey + 14));
+      } else {
+        const angL = Math.atan2(luy, lux) + 0.62;
+        const dux = Math.cos(angL), duy = Math.sin(angL);
+        const ex = x1 + dux * (off + outLen), ey = cy + duy * (off + outLen);
+        drawArrow(ctx, x1 + dux * off, cy + duy * off, ex, ey, '#1A6B4B', 2.4, 7);
+        ctx.fillStyle = '#1A6B4B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Deflect → ☾' : '偏折 → ☾ 月', Math.max(42, ex + 8), Math.max(34, ey - 8));
+      }
+
+      const rdx = x2 - (midX + 8), rdy = cy - beamStartY, rlen = Math.hypot(rdx, rdy);
+      const rux = rdx / rlen, ruy = rdy / rlen;
+      if (toVisual.b === 0) {
+        const ex = x2 + rux * (off + outLen), ey = cy + ruy * (off + outLen);
+        drawArrow(ctx, x2 + rux * off, cy + ruy * off, ex, ey, '#9E2A2B', 2.4, 7);
+        ctx.fillStyle = '#9E2A2B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Pass → ☀' : '穿牌 → ☀ 日', Math.min(W - 36, ex - 8), Math.min(H - 36, ey + 14));
+      } else {
+        const angR = Math.atan2(ruy, rux) - 0.62;
+        const dux = Math.cos(angR), duy = Math.sin(angR);
+        const ex = x2 + dux * (off + outLen), ey = cy + duy * (off + outLen);
+        drawArrow(ctx, x2 + dux * off, cy + duy * off, ex, ey, '#1A6B4B', 2.4, 7);
+        ctx.fillStyle = '#1A6B4B'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Deflect → ☾' : '偏折 → ☾ 月', Math.min(W - 42, ex - 8), Math.max(34, ey - 8));
+      }
+    }
+
+    // Single compact bottom status pill
+    if (!ready) {
+      drawTextPill(
+        ctx, midX, H - 17,
+        lang === 'en' ? 'Select both cards on the left' : '请先在左侧选好两张牌',
+        'bold 10px sans-serif', '#5C6660', '#FFFDF7', '#C9B996', 16, 20
+      );
+    } else {
+      const d = Math.abs(toA - toB);
+      const qA = toA === 45 ? 1 : 2, qB = toB === -22.5 ? 1 : 2;
+      const pSame = Math.pow(Math.cos((d * Math.PI) / 180), 2);
+      let pWin = (qA === 1 && qB === 1) ? (1 - pSame) : pSame;
+      if (eve) {
+        const pA = Math.pow(Math.cos((toA * Math.PI) / 180), 2);
+        const pB = Math.pow(Math.cos((toB * Math.PI) / 180), 2);
+        const pSameEve = pA * pB + (1 - pA) * (1 - pB);
+        pWin = (qA === 1 && qB === 1) ? (1 - pSameEve) : pSameEve;
+      }
+      const pillTxt = eve
+        ? (lang === 'en' ? `Eve peeking · ${(pWin * 100).toFixed(1)}% win` : `Eve 偷看 · 胜率 ${(pWin * 100).toFixed(1)}%`)
+        : (lang === 'en' ? `Δ${d.toFixed(1)}° · ${(pWin * 100).toFixed(1)}% win` : `夹角 ${d.toFixed(1)}° · 胜率 ${(pWin * 100).toFixed(1)}%`);
+      drawTextPill(
+        ctx, midX, H - 17, pillTxt, 'bold 10px sans-serif',
+        eve ? '#9E2A2B' : '#113028', '#FFFDF7', eve ? '#9E2A2B' : '#1A6B4B', 16, 20
+      );
+    }
+  }
+
+  function renderRunDots() {
+    const el = document.getElementById('runDots');
+    let html = '';
+    for (let i = 0; i < 10; i++) {
+      const r = toRun[i];
+      html += `<span class="run-dot ${r === true ? 'w' : (r === false ? 'l' : '')}">${r === true ? '✓' : (r === false ? '✗' : (i + 1))}</span>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderToBox() {
+    const box = document.getElementById('toBox');
+    if (!lastTo) {
+      box.className = 'live-ticker';
+      box.textContent = t('toInit');
+      return;
+    }
+    box.className = 'live-ticker ' + (lastTo.ok ? 'win' : 'lose');
+    const mA = lastTo.a === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    const mB = lastTo.b === 0 ? '☀ ' + t('sun') : '☾ ' + t('moon');
+    let finale = '';
+    if (toN === 10) {
+      finale = toW >= 8
+        ? (lang === 'en' ? `<span style="color:#113028;font-weight:800;"> · ✦ ${toW}/10 Beat 75%!</span>` : `<span style="color:#113028;font-weight:800;"> · ✦ ${toW}/10 打破 75%！</span>`)
+        : (lang === 'en' ? `<span style="color:#9E2A2B;font-weight:800;"> · ◈ ${toW}/10 Finished</span>` : `<span style="color:#9E2A2B;font-weight:800;"> · ◈ ${toW}/10 本轮结束</span>`);
+    }
+    box.innerHTML = lang === 'en'
+      ? `<code>(Q${lastTo.qA}, Q${lastTo.qB})</code> · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${lastTo.ok ? '#113028' : '#9E2A2B'}">${lastTo.ok ? '✦ Ovation' : '✗ Clash'}</strong>${finale}`
+      : `<code>(Q${lastTo.qA}, Q${lastTo.qB})</code> · Alice <strong>${mA}</strong> / Bob <strong>${mB}</strong> → <strong style="color:${lastTo.ok ? '#113028' : '#9E2A2B'}">${lastTo.ok ? '✦ 喝彩' : '✗ 穿帮'}</strong>${finale}`;
+  }
+
+  document.querySelectorAll('[data-oa]').forEach(b => b.addEventListener('click', () => {
+    toA = parseFloat(b.dataset.oa);
+    toVisual = null;
+    document.querySelectorAll('[data-oa]').forEach(x => x.className = 'tarot-card-btn');
+    b.className = 'tarot-card-btn sun'; chime(460, 0.08);
+    drawDestinyDial();
+  }));
+  document.querySelectorAll('[data-ob]').forEach(b => b.addEventListener('click', () => {
+    toB = parseFloat(b.dataset.ob);
+    toVisual = null;
+    document.querySelectorAll('[data-ob]').forEach(x => x.className = 'tarot-card-btn');
+    b.className = 'tarot-card-btn moon'; chime(520, 0.08);
+    drawDestinyDial();
+  }));
+  document.getElementById('theaterEve').addEventListener('change', function() {
+    toVisual = null;
+    document.getElementById('eveExplain').style.display = this.checked ? 'block' : 'none';
+    drawDestinyDial();
+  });
+  document.getElementById('toCast').addEventListener('click', () => {
+    if (toA === null || toB === null) {
+      document.getElementById('toBox').className = 'live-ticker';
+      document.getElementById('toBox').textContent = lang === 'en' ? 'Select both Left and Right cards first.' : '请先选好左右舞台的两张卡牌。';
+      return;
+    }
+    const qA = toA === 45 ? 1 : 2, qB = toB === -22.5 ? 1 : 2;
+    const [a, b] = sampleBell(toA, toB, document.getElementById('theaterEve').checked);
+    const ok = isWin(qA, qB, a, b);
+    toN++; if (ok) toW++;
+    if (toRun.length < 10) toRun.push(ok);
+    lastTo = { qA, qB, a, b, ok, dTheta: Math.abs(toA - toB) };
+    toVisual = { a, b, ok };
+    document.getElementById('toN').textContent = toN;
+    document.getElementById('toW').textContent = toW;
+    document.getElementById('toR').textContent = ((toW / toN) * 100).toFixed(1) + '%';
+    drawDestinyDial(); renderRunDots(); renderToBox(); chime(ok ? 660 : 290, 0.13);
+  });
+  document.getElementById('toReset').addEventListener('click', () => {
+    toN = 0; toW = 0; toRun = []; lastTo = null; toVisual = null;
+    document.getElementById('toN').textContent = '0'; document.getElementById('toW').textContent = '0'; document.getElementById('toR').textContent = '—';
+    drawDestinyDial(); renderRunDots(); renderToBox();
+  });
+
+  // ==================== APPLY LANGUAGE ====================
+  function applyLang() {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.title = t('pageTitle');
+    [
+      'brandTitle', 'glossaryBtn', 'replayIntroBtn', 'langBtn',
+      'tab1', 'tab2', 'tab3', 'tab4', 'ruleDiff', 'ruleSame', 'a1Title',
+      'lblSa1', 'lblSa2', 'lblSb1', 'lblSb2', 'play1', 'play200', 'playReset',
+      'a1ChartTitle', 'k1a', 'k1b', 'k1c',
+      'a2Title', 'dlA2', 'dlA1', 'dlB2', 'dlB1', 'qPlay1', 'qPlay400', 'qBest', 'qClr',
+      'a2ChartTitle', 'k2a', 'k2b', 'k2c',
+      'a3aTitle', 'a3aLead', 'curtA0Lbl', 'curtA0Sub', 'curtA45Lbl', 'curtA45Sub', 'mLbl0', 'mLbl45', 'curtBoth', 'curtReset',
+      'a3bTitle', 'a3bLead', 'cueBlind', 'gCue0', 'gCue1',
+      'a4Title', 'lblToA', 'lblToB', 'toA0Sub', 'toA45Sub', 'toB225Sub', 'toBm225Sub',
+      'eveChkLbl', 'toCast', 'toReset', 'a4LedgerTitle', 'k4a', 'k4b', 'k4c'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && I18N[lang][id] !== undefined) el.textContent = t(id);
+    });
+    ['brief1', 'a1Note', 'brief2', 'brief3', 'brief4', 'eveExplain'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = t(id);
+    });
+    renderRuleBar();
+    document.getElementById('replayIntroBtn').textContent = t('replayIntro');
+    document.getElementById('closeGlossaryBtn').textContent = t('closeGlossary');
+    document.getElementById('glossaryBody').innerHTML = t('glossaryHTML');
+    document.getElementById('introLangBtn').textContent = lang === 'en' ? '切换中文' : 'English';
+    document.getElementById('langBtn').textContent = lang === 'en' ? '切换中文' : 'English';
+    document.getElementById('muteBtn').textContent = muted ? t('audioOff') : t('audioOn');
+    document.querySelectorAll('[data-i18n="sun"]').forEach(el => el.textContent = t('sun'));
+    document.querySelectorAll('[data-i18n="moon"]').forEach(el => el.textContent = t('moon'));
+
+    renderIntroText(); renderScript(); renderAct1Ticker(); updateTA(false);
+    renderAct2Quad(); renderAct2Ticker(); renderAct3Bars(); renderCueUI(); renderRunDots(); renderToBox();
+    redrawActiveCanvases();
+  }
+
+  function toggleLang() { lang = lang === 'en' ? 'zh' : 'en'; chime(587, 0.09); applyLang(); }
+  document.getElementById('langBtn').addEventListener('click', toggleLang);
+  document.getElementById('introLangBtn').addEventListener('click', toggleLang);
+  document.getElementById('muteBtn').addEventListener('click', function() {
+    muted = !muted; this.textContent = muted ? t('audioOff') : t('audioOn');
+  });
+
+  // ==================== INIT ====================
+  window.addEventListener('load', () => {
+    applyLang();
+    openIntro();
+    if (introRaf) cancelAnimationFrame(introRaf);
+    introLoop();
+  });
+  window.addEventListener('resize', () => {
+    drawIntroFrame();
+    redrawActiveCanvases();
+  });
+})();
+</script>
+</body>
+</html>
