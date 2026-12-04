@@ -1,0 +1,25 @@
+v0.0
+	-A Preview Version of "Entangled Theater".
+v1.0
+	-Added language switching function and default to start in English.
+	-Added an opening animation to the program to introduce the story background and gameplay.
+	-In terms of art design, gilded double borders and diamond patterned floral decorations have been added.
+	-The controls corresponding to the physical cards in Acts 1, 3, and 4 have been upgraded to mini tarot card faces that are the same as the printed version.
+v1.1
+	-The automatic page turning timer for the opening animation of "Twin Theater" has been cancelled, and now the opening scenes can only be manually switched through the Next Scene/Previous button, bottom progress dots, or Skip Intro, making it convenient for players to read at their own pace.
+v2.0
+	-Added Act guidance banners, a slide-out Program Notes drawer covering course science and art themes, a live four-corner contradiction diagram in Act I, and per-pair breakdown meters in Act II.
+	-Upgraded Act III-A into dual independent 0 deg and 45 deg 50/50 meters with Reset/Compare controls, upgraded Act III-B into a randomized blind cue test, and added the Eve eavesdropping demo in Act IV.
+	-Enabled dynamic UI results in Acts I-IV to re-render cleanly in the selected language when toggling between English and Chinese.
+v2.1
+	-Replaced Act IV's static dial readout with an animated central-chandelier light reveal stage and streamlined win-rate tickers.
+v2.2
+	-Simplified the four-corner edge labels in Act I and tightened Act IV tabletop guidance copy.
+v2.3
+	-Unified physical card references (Q-01/Q-02, S-01/S-02, R-01 to R-04, E-05) across the web interface to align with the printed deck.
+	-Added the interactive four-card angle pairing diagram in Act II and unified HiDPI canvas rendering for the chandelier, divider curtain, and light-ray reveals across the Prologue and Acts II/IV.
+v2.4
+	-Renamed Act IV to "Tarot Table Resonator" (第四幕 · 塔罗桌面共鸣器) to match the printed PDF guide.
+	-Added live CHSH S-value calculation and statistical significance indicators in Act II, plus a statistical rigour disclaimer (noting the 52.6% >=8/10 classical fluke rate and 0 deg/90 deg Eve basis disturbance) and continuous 10-round block tracking in Act IV.
+	-Unified Sun (amber-gold) and Moon (crimson) colors across light rays, Canvas vector glyphs, and card selection highlights, and added missing angle degrees to the Chinese pairing diagram.
+	-Added a 50-outcome visual dot strip, disabled pre-blind-test guess buttons, and a Reset button in Act III-B, and expanded Program Notes with layperson summaries of Dali's The Persistence of Memory, The Double Life of Veronique, and The Prestige.

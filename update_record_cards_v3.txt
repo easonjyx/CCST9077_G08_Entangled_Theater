@@ -1,0 +1,16 @@
+v0
+	-Initial 8-page A4 Chinese print-and-play card set (44 cards T-01 to T-44, 58 x 82 mm) featuring Host's Questions (Q1/Q2), Classic Script (Sun/Moon), Resonance Tarot Poses, and Theater Encounter cards.
+	-Included an introductory play guide, full 44-card sheets with dashed cut lines, emerald card backs, and a concentric Destiny Dial paired with a 10-round Two-Act Ledger.
+v1
+	-Redesigned into a 5-page English surreal copperplate engraving showcase edition, deduplicating the deck to 14 unique card faces (Q-01/Q-02, S-01/S-02, R-01 to R-04, E-01 to E-06) with a manifest listing the 44-card print multiplicities.
+	-Added bespoke copperplate artwork for every card, emerald gilded card backs with the university crest, and an English Destiny Dial and Two-Act Ledger on Sheet 5.
+v2
+	-Added a dedicated "Disclaimer · On Statistical Rigour" box explaining p = 1/2 + S/8 (S = 2 vs 2*sqrt(2) ~= 2.828) and noting why a 10-round table (52.6% fluke rate for >=8/10, 5.6% for 10/10) is an intuition toy rather than statistical evidence.
+	-Corrected the Q-02 card color from crimson to emerald green and fixed its rule wording from "If only one of them hears Q2" to "If at least one of them hears Q2".
+	-Upgraded Sheet 2-3 card styling with rounded borders, clean white backgrounds, dashed cut lines, refined E-02/E-04/E-06 wording, and removed the university crest from Sheet 4 card backs.
+v3
+	-Rebuilt the Sheet 5 Destiny Dial as a crisp vector dial with 0 deg straight upward (12 o'clock) and clockwise positive angles matching the cards and web app, fixed the "Destin Dial" typo, and explicitly separated same-mask cos^2(Delta theta) probabilities (+/-22.5 deg -> 85.4%) from opposite-mask sin^2(Delta theta) probabilities (+67.5 deg -> 85.4%, +90 deg -> 100%).
+	-Added frosted parchment text scrims behind card titles and body copy across all 14 face cards so text never overlaps dark engraving lines.
+	-Color-coded Resonance Tarot headers by question pairing (R-01/R-03 in emerald for Q2; R-02/R-04 in crimson for Q1), added explicit "Paired with Q1/Q2" instructions, overlaid a central 0 deg vector polarizer arrow on R-01 to R-04, and horizontally flipped R-03 (+22.5 deg) and R-04 (-22.5 deg) mirror illustrations to match clockwise and counter-clockwise tilt directions.
+	-Replaced the shared crescent moon icon on E-01 to E-06 with six unique golden vector medallions, updated E-05 with the 0 deg/90 deg eavesdropping rule (67.7% 4-pair average), and added reshuffle instructions, 3-player Encounter rules, and layperson film/art summaries on Sheet 1.
+	-Added a 2.4 mm emerald bleed margin beyond the dashed cut lines on Sheet 4 card backs and filled Sheet 3's four spare card slots with Tabletop Aid Cards (A-01 Angle Pairing Cheat-Sheet, A-02 Film & Art Companion, A-03 Offline Dice Settler, A-04 Web Companion Guide).

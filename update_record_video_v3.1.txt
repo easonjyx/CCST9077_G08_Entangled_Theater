@@ -1,0 +1,19 @@
+v1.0
+	-Initial 720p (1280 x 720, 12 fps, 4m29s) Chinese narrated demonstration video introducing The Entangled Theater with static visual slides and early v0 Chinese card assets.
+v2.0
+	-Rebuilt at Full HD 1080p (1920 x 1080, 30 fps, 5m30s) with 48 kHz stereo Chinese narration and custom ambient background music across a 7-chapter broadcast stage layout.
+	-Replaced static web visuals with live headless-Edge captures of the interactive web simulator (v1.1), animated spotlight cursor cues, a 16-strategy classical exhaustive proof matrix, v1 copperplate card showcase slides, and a split-screen physical-digital Act IV demo (alongside a compact 720p v2.0_g variant).
+v2.1
+	-Tuned beat pacing, subtitle timing, and live-capture transitions (5m27s).
+v2.2
+	-Expanded from 7 to 8 chapters (26 beats, 6m13s), adding a live Act II angle-slider interaction (sliding Alice Q1 from 45 deg to 0 deg down to 67.7% and resetting to golden angles 85.4%) and enlarged Prologue framing.
+	-Added a dedicated Chapter 7 pairing the 16-strategy classical bound proof with a geometric golden-angle quantum proof, plus a 6-card Science & Art synthesis map in Chapter 8.
+v2.3
+	-Streamlined the opening Prologue sequence to start directly in Chinese without redundant version/language switcher callouts and updated the closing outro beat (6m11s).
+v3.0
+	-Upgraded all live web demonstration segments (Chapters 1, 2, 3, 4, and 6) to capture the v2.4 webpage, showcasing the Act I four-corner contradiction diagram, live Act II CHSH S-value KPI and >3-sigma significance banner, unified amber-gold/crimson light rays, Act III dual independent 50/50 meters with 50-dot blind test strip, and Act IV Tarot Table Resonator.
+	-Replaced Chapter 5 and Chapter 6 card and dial stills with the latest v3 PDF assets (flipped R-03/R-04 mirrors, bespoke E-01 to E-06 medallions, classic emerald card backs, and the 0 deg-upward clockwise Destiny Dial).
+	-Removed all explicit web, PDF, and video version numbers from narration audio, subtitles, chapter headers, badges, and closing cards (6m10s).
+v3.1
+	-Aligned Chapters 2, 3, and 4 Chinese narration and subtitles strictly to the latest web UI titles and controls (Act I Written Script and four-corner contradiction diagram, Act II Entangled Light and live CHSH S > 2 violation, Act III-A dual independent 50/50 meters, and Act III-B blind cue dot strip).
+	-Produced a full English companion edition (Entangled_Theater_v3.1_EN.mp4) featuring English neural TTS narration, translated editorial/proof slides, English subtitles, and live webpage captures switched natively to English.
