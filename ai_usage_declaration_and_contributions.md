@@ -3,7 +3,7 @@
 **Course:** CCST 9077 — The Quantum Revolution: From Secret Codes to Black Holes  
 **Project Title:** *The Entangled Theater* — Physical Tarot Deck & Interactive Web Companion Simulator  
 **Group & Members:**  
-Group 8  
+Group 8
 Jin Yixuan 3036662268 
 Yin Zihang 3036697823  
 Zhang Jingtian 3036743000  
